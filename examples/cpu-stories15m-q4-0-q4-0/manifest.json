@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0",
+  "run_id": "cpu-stories15m-q4-0-q4-0",
+  "run_kind": "smoke-test",
+  "status": "ok",
+  "exit_code": 0,
+  "timestamp_utc": "2026-11-28T23:12:48Z",
+  "duration_seconds": 0.0,
+  "provider": "local",
+  "gpu": {
+    "name": "none",
+    "slug": "cpu",
+    "vram_mib": 0,
+    "driver_version": "n/a",
+    "cuda_version": null,
+    "compute_capability": null,
+    "count_on_host": 0,
+    "power_limit_w": null,
+    "backend": "CPU"
+  },
+  "cpu": {
+    "model": "Intel(R) Xeon(R) Processor",
+    "threads": 8,
+    "ram_mib": 16002
+  },
+  "os": {
+    "pretty_name": "Debian GNU/Linux 13 (trixie)",
+    "kernel": "6.12.113+",
+    "container": null
+  },
+  "llama_cpp": {
+    "repo": "https://github.com/ggml-org/llama.cpp",
+    "commit": "918fe468dbaae80bcdaf975c1b368023f2578ead",
+    "tag": "b12843",
+    "build_flags": [
+      "(prebuilt:",
+      "/workspace/tpsbench-pipeline-test/llama.cpp/build2)"
+    ],
+    "compiler": null
+  },
+  "model": {
+    "slug": "stories15m-q4-0",
+    "hf_repo": "local",
+    "hf_revision": null,
+    "filename": "stories15M-q4_0.gguf",
+    "quant": "Q4_0",
+    "size_bytes": 19077344,
+    "sha256": "6151b1929d7f5aa3385d9ddef3393e55587c0a55de661562322bc51dfda93a04"
+  },
+  "settings": {
+    "n_prompt": 512,
+    "n_gen": 128,
+    "n_gpu_layers": 99,
+    "repetitions": 5,
+    "extra_args": []
+  },
+  "command": "llama-bench -m stories15M-q4_0.gguf -p 512 -n 128 -ngl 99 -r 5 -o json",
+  "files": [
+    {
+      "name": "gpu-state-after.csv",
+      "role": "gpu-state",
+      "sha256": "4d582dc66a5e1f44df7ef72a8d849f813bf2a8ab2c2faef3eb035c4f9da686a9",
+      "bytes": 26
+    },
+    {
+      "name": "gpu-state-before.csv",
+      "role": "gpu-state",
+      "sha256": "4d582dc66a5e1f44df7ef72a8d849f813bf2a8ab2c2faef3eb035c4f9da686a9",
+      "bytes": 26
+    },
+    {
+      "name": "llama-bench.json",
+      "role": "benchmark-output",
+      "sha256": "2fb75522411e65d2a38141dbc4de23e9267676db2955abafab4f2c72667eef7b",
+      "bytes": 2510
+    },
+    {
+      "name": "llama-bench.stderr.txt",
+      "role": "benchmark-stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "name": "system-info.txt",
+      "role": "system-info",
+      "sha256": "ec7471102d46f14590b909c3326b2b862a493551915aef1d9cf61b53e86af724",
+      "bytes": 4296
+    }
+  ]
+}

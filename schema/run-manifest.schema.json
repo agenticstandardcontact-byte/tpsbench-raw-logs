@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/agenticstandardcontact-byte/tpsbench-raw-logs/blob/main/schema/run-manifest.schema.json",
+  "title": "TPS Bench run manifest",
+  "description": "Describes one llama-bench run (one GPU, one model file, one quantisation) and points at the unedited raw files that back it. Every published TPS Bench figure must be traceable to a manifest like this.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "run_id", "run_kind", "status", "timestamp_utc", "provider",
+    "gpu", "cpu", "os", "llama_cpp", "model", "settings", "command", "files"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]*$",
+      "description": "Unique id, equal to the run folder name: <gpu-slug>-<model-slug>-<quant-slug>."
+    },
+    "run_kind": {
+      "enum": ["benchmark", "smoke-test", "fixture"],
+      "description": "benchmark = a real measured run eligible for publication. smoke-test = a pipeline check that must never be published as a result. fixture = synthetic or sample data used only for testing the tooling."
+    },
+    "status": { "enum": ["ok", "error"] },
+    "failure_reason": {
+      "enum": ["out_of_memory", "model_load_failed", "benchmark_failed", "timeout", "other"],
+      "description": "Present only when status is error."
+    },
+    "exit_code": { "type": "integer" },
+    "timestamp_utc": { "type": "string", "format": "date-time" },
+    "duration_seconds": { "type": "number", "minimum": 0 },
+    "provider": {
+      "type": "string",
+      "description": "Where the machine ran, e.g. runpod, vast.ai, self-hosted, local."
+    },
+    "gpu": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "vram_mib", "driver_version", "backend"],
+      "properties": {
+        "name": { "type": "string", "description": "As reported by the driver, e.g. NVIDIA GeForce RTX 4090. For CPU-only runs use \"none\"." },
+        "slug": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+        "vram_mib": { "type": "integer", "minimum": 0 },
+        "driver_version": { "type": "string" },
+        "cuda_version": { "type": ["string", "null"], "description": "CUDA version reported by nvidia-smi (driver max) or nvcc (toolkit)." },
+        "compute_capability": { "type": ["string", "null"] },
+        "count_on_host": { "type": "integer", "minimum": 0, "description": "GPUs visible on the machine. Runs always use device 0 only." },
+        "power_limit_w": { "type": ["number", "null"] },
+        "backend": { "enum": ["CUDA", "CPU", "Vulkan", "Metal", "ROCm"] }
+      }
+    },
+    "cpu": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["model", "threads"],
+      "properties": {
+        "model": { "type": "string" },
+        "threads": { "type": "integer", "minimum": 1 },
+        "ram_mib": { "type": ["integer", "null"] }
+      }
+    },
+    "os": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pretty_name", "kernel"],
+      "properties": {
+        "pretty_name": { "type": "string" },
+        "kernel": { "type": "string" },
+        "container": { "type": ["string", "null"], "description": "Container image or runtime if known." }
+      }
+    },
+    "llama_cpp": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["commit", "build_flags"],
+      "properties": {
+        "repo": { "type": "string" },
+        "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+        "tag": { "type": ["string", "null"] },
+        "build_flags": { "type": "array", "items": { "type": "string" } },
+        "compiler": { "type": ["string", "null"] }
+      }
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["slug", "hf_repo", "filename", "quant", "size_bytes", "sha256"],
+      "properties": {
+        "slug": { "type": "string", "pattern": "^[a-z0-9][a-z0-9.-]*$" },
+        "display_name": { "type": "string" },
+        "hf_repo": { "type": "string" },
+        "hf_revision": { "type": ["string", "null"] },
+        "filename": { "type": "string" },
+        "quant": { "type": "string" },
+        "size_bytes": { "type": "integer", "minimum": 1 },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["n_prompt", "n_gen", "n_gpu_layers", "repetitions"],
+      "properties": {
+        "n_prompt": { "type": "integer", "minimum": 1 },
+        "n_gen": { "type": "integer", "minimum": 1 },
+        "n_gpu_layers": { "type": "integer", "minimum": 0 },
+        "repetitions": { "type": "integer", "minimum": 1 },
+        "extra_args": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "command": { "type": "string", "description": "The exact llama-bench command line that was run." },
+    "notes": { "type": "string" },
+    "files": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Every raw file in the run folder (except manifest.json itself) with its SHA-256, so tampering is detectable.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "sha256", "bytes"],
+        "properties": {
+          "name": { "type": "string" },
+          "role": { "enum": ["benchmark-output", "benchmark-stderr", "system-info", "gpu-state", "other"] },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "bytes": { "type": "integer", "minimum": 0 }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "status": { "const": "error" } }, "required": ["status"] },
+      "then": { "required": ["failure_reason"] }
+    }
+  ]
+}
