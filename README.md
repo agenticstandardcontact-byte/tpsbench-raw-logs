@@ -34,6 +34,7 @@ runs/
       system-info.txt                   OS, CPU, RAM, nvidia-smi, nvidia-smi -q, nvcc, build flags
       gpu-state-before.csv              temperature, clocks, power just before the run
       gpu-state-after.csv               the same just after (shows throttling, if any)
+      download-error.txt                present when the GGUF download or checksum failed (expected vs actual)
 schema/
   run-manifest.schema.json              JSON Schema for manifest.json
 scripts/
@@ -149,6 +150,9 @@ Every failed run is kept. The manifest records `status: "error"` and a `failure_
 * `benchmark_failed`
 * `download_failed` (the GGUF could not be downloaded, or its size did not match)
 * `checksum_mismatch` (the SHA-256 did not match)
+
+Those last two also write a `download-error.txt` in the run folder with the expected and actual
+size and SHA-256.
 
 Raw files that were produced are left unedited. Failures are not dropped, overwritten, or
 rewritten to look like successes. If the same GPU, model and quant is run again on the same
