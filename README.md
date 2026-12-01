@@ -68,11 +68,95 @@ pip install jsonschema
 python3 scripts/validate.py
 ```
 
+## Benchmark harness
+
+This section is the public description of how every published run is produced, so the
+[methodology page](https://tpsbench.com/methodology) can point here. The values below are
+taken from `pipeline/bench.config.json` and `pipeline/run_bench.sh` in the TPS Bench site
+repository (the implementation lives there; this is the record of what it does).
+
+### Pinned llama.cpp
+
+Every published run uses [llama.cpp](https://github.com/ggml-org/llama.cpp) built from one
+fixed revision:
+
+* Release tag: `b12843`
+* Commit: `918fe468dbaae80bcdaf975c1b368023f2578ead`
+
+The CUDA build is Release, with `LLAMA_CURL=OFF` and `LLAMA_OPENSSL=OFF`, and is compiled
+only for the compute capability of GPU 0 (`GGML_CUDA=ON`, `CMAKE_CUDA_ARCHITECTURES` set
+from `nvidia-smi --query-gpu=compute_cap` on device 0).
+
+### Command
+
+The harness runs:
+
+```
+llama-bench -m <model>.gguf -p 512 -n 128 -ngl 99 -r 5 -o json
+```
+
+Settings come from `bench.config.json` (`n_prompt` 512, `n_gen` 128, `n_gpu_layers` 99,
+`repetitions` 5):
+
+* `-m` — the pinned GGUF for that model and quant (the manifest `command` field records
+  the file name; the process is invoked with the full path)
+* `-p 512` — 512-token prompt (prompt speed, `pp512`)
+* `-n 128` — 128-token generation (generation speed, `tg128`)
+* `-ngl 99` — all layers on the GPU
+* `-r 5` — 5 repetitions after llama-bench's built-in warm-up
+* `-o json` — raw JSON on stdout, saved unedited as `llama-bench.json`
+
+All other llama-bench settings are left at the defaults of the pinned build. The process is
+wrapped in `timeout 1200` (20 minutes per model, `timeout_seconds_per_model` in the config).
+Stderr is saved unedited as `llama-bench.stderr.txt`.
+
+### GPU 0 only
+
+Only GPU 0 is used, even if the machine has several cards. The harness enforces this by
+setting `CUDA_VISIBLE_DEVICES=0` on the `llama-bench` process. GPU state snapshots
+(`nvidia-smi -i 0`) and the CUDA architecture used for the build also target device 0. If
+more than one GPU is visible, the harness logs a warning and still benchmarks device 0 only.
+
+### Models and quantisations
+
+Eight model/quant configurations are run on each card (four models, each at Q4_K_M and
+Q8_0). Files are downloaded from a pinned Hugging Face revision and checked against the
+published SHA-256 and file size before the run.
+
+| Model | Slug | Quant | File | Hugging Face repo | Revision | Size (bytes) | SHA-256 |
+| --- | --- | --- | --- | --- | --- | ---: | --- |
+| Llama 3.1 8B Instruct | `llama-3.1-8b-instruct` | Q4_K_M | `Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf` | `bartowski/Meta-Llama-3.1-8B-Instruct-GGUF` | `bf5b95e96dac0462e2a09145ec66cae9a3f12067` | 4920739232 | `7b064f5842bf9532c91456deda288a1b672397a54fa729aa665952863033557c` |
+| Llama 3.1 8B Instruct | `llama-3.1-8b-instruct` | Q8_0 | `Meta-Llama-3.1-8B-Instruct-Q8_0.gguf` | `bartowski/Meta-Llama-3.1-8B-Instruct-GGUF` | `bf5b95e96dac0462e2a09145ec66cae9a3f12067` | 8540775840 | `9da71c45c90a821809821244d4971e5e5dfad7eb091f0b8ff0546392393b6283` |
+| Qwen2.5 7B Instruct | `qwen2.5-7b-instruct` | Q4_K_M | `Qwen2.5-7B-Instruct-Q4_K_M.gguf` | `bartowski/Qwen2.5-7B-Instruct-GGUF` | `8911e8a47f92bac19d6f5c64a2e2095bd2f7d031` | 4683074240 | `65b8fcd92af6b4fefa935c625d1ac27ea29dcb6ee14589c55a8f115ceaaa1423` |
+| Qwen2.5 7B Instruct | `qwen2.5-7b-instruct` | Q8_0 | `Qwen2.5-7B-Instruct-Q8_0.gguf` | `bartowski/Qwen2.5-7B-Instruct-GGUF` | `8911e8a47f92bac19d6f5c64a2e2095bd2f7d031` | 8098525888 | `9c6a6e61664446321d9c0dd7ee28a0d03914277609e21bc0e1fce4abe780ce1b` |
+| Qwen2.5 14B Instruct | `qwen2.5-14b-instruct` | Q4_K_M | `Qwen2.5-14B-Instruct-Q4_K_M.gguf` | `bartowski/Qwen2.5-14B-Instruct-GGUF` | `05244aa5d871c661c80082a15d3bce44714d068d` | 8988110976 | `e47ad95dad6ff848b431053b375adb5d39321290ea2c638682577dafca87c008` |
+| Qwen2.5 14B Instruct | `qwen2.5-14b-instruct` | Q8_0 | `Qwen2.5-14B-Instruct-Q8_0.gguf` | `bartowski/Qwen2.5-14B-Instruct-GGUF` | `05244aa5d871c661c80082a15d3bce44714d068d` | 15701598336 | `23ca481b8226b2492ba8f3eb7af41e0f99d8605c16fb6dec7bc5cf6716b673cf` |
+| Mistral 7B Instruct v0.3 | `mistral-7b-instruct-v0.3` | Q4_K_M | `Mistral-7B-Instruct-v0.3-Q4_K_M.gguf` | `bartowski/Mistral-7B-Instruct-v0.3-GGUF` | `61fd4167fff3ab01ee1cfe0da183fa27a944db48` | 4372812000 | `1270d22c0fbb3d092fb725d4d96c457b7b687a5f5a715abe1e818da303e562b6` |
+| Mistral 7B Instruct v0.3 | `mistral-7b-instruct-v0.3` | Q8_0 | `Mistral-7B-Instruct-v0.3-Q8_0.gguf` | `bartowski/Mistral-7B-Instruct-v0.3-GGUF` | `61fd4167fff3ab01ee1cfe0da183fa27a944db48` | 7702565088 | `404857e776114baada71a08ebd3bba79d721ec7fca99705e7e7b892ae8bc583f` |
+
+Changing that config changes what is measured. The site repository bumps `config_version`
+and updates the methodology page when it does.
+
+### Failed runs
+
+If `llama-bench` itself fails (non-zero exit, including a 20-minute timeout, out-of-memory,
+or a model-load error), the run folder is still kept. The manifest records `status: "error"`
+and a `failure_reason` of `timeout` (exit code 124), `out_of_memory`, `model_load_failed`, or
+`benchmark_failed`. Raw stdout, stderr, system info and GPU state are left unedited. These
+failures are not dropped or rewritten to look like successes.
+
+One exception, as the harness actually does it: if the GGUF cannot be downloaded or its
+SHA-256 / size does not match, `run_bench.sh` deletes the run folder and records no result.
+That case is not stored with `status: "error"`.
+
 ## How the numbers get onto the website
 
-The harness that produces these folders, and the script that turns them into the website's
-results file, are in the TPS Bench site repository under `pipeline/`. The website's speeds are
-read directly from `llama-bench.json` in each folder, never typed in by hand.
+The scripts that produce these folders and turn them into the website's results file live
+in the TPS Bench site repository under `pipeline/` (`run_bench.sh`, `tools/normalise.py`).
+What those scripts do is described in [Benchmark harness](#benchmark-harness) above. The
+website's speeds are read directly from `llama-bench.json` in each folder, never typed in
+by hand. Only manifests with `run_kind: "benchmark"` are published; smoke tests and fixtures
+are not.
 
 ## What is not in here
 
