@@ -27,6 +27,7 @@ built from one pinned commit. The full method is on the
 runs/
   <YYYY-MM-DD>/                         date the run started (UTC)
     <gpu>-<model>-<quant>/              the run id, e.g. rtx-4090-llama-3.1-8b-instruct-q4-k-m
+                                        a later attempt on the same UTC date uses a suffix, e.g. ...-q4-k-m-2
       manifest.json                     what was run, on what, with SHA-256 of every other file
       llama-bench.json                  raw llama-bench output (stdout, -o json), untouched
       llama-bench.stderr.txt            raw stderr (CUDA device detection, warnings, errors)
@@ -41,8 +42,8 @@ examples/
   cpu-stories15m-q4-0-q4-0/             a real smoke test on a toy model, NOT a result; shows the layout
 ```
 
-Failed runs are kept: if a model did not fit in the card's memory the folder still exists, with
-`status: "error"` and a `failure_reason` in the manifest.
+Failed runs are kept, including download and checksum failures: the folder still exists, with
+`status: "error"` and a `failure_reason` in the manifest. See [Failed runs](#failed-runs).
 
 ## Run manifest
 
@@ -139,15 +140,23 @@ and updates the methodology page when it does.
 
 ### Failed runs
 
-If `llama-bench` itself fails (non-zero exit, including a 20-minute timeout, out-of-memory,
-or a model-load error), the run folder is still kept. The manifest records `status: "error"`
-and a `failure_reason` of `timeout` (exit code 124), `out_of_memory`, `model_load_failed`, or
-`benchmark_failed`. Raw stdout, stderr, system info and GPU state are left unedited. These
-failures are not dropped or rewritten to look like successes.
+Every failed run is kept. The manifest records `status: "error"` and a `failure_reason`:
 
-One exception, as the harness actually does it: if the GGUF cannot be downloaded or its
-SHA-256 / size does not match, `run_bench.sh` deletes the run folder and records no result.
-That case is not stored with `status: "error"`.
+* `timeout` (llama-bench exit code 124)
+* `out_of_memory`
+* `model_load_failed`
+* `benchmark_failed`
+* `download_failed` (the GGUF could not be downloaded, or its size did not match)
+* `checksum_mismatch` (the SHA-256 did not match)
+
+Raw files that were produced are left unedited. Failures are not dropped, overwritten, or
+rewritten to look like successes. If the same GPU, model and quant is run again on the same
+UTC date, the new attempt is written to a sibling folder with a numeric suffix (`-2`, `-3`,
+…) and the earlier folder is left untouched.
+
+Keeping download and checksum failures, and never overwriting an existing run folder, is
+implemented in the site repository's `run_bench.sh` ([tpsbench#52](https://github.com/agenticstandardcontact-byte/tpsbench/pull/52), stacked on #50). Until that change is
+merged, an older harness may still drop those cases or overwrite a same-day folder.
 
 ## How the numbers get onto the website
 

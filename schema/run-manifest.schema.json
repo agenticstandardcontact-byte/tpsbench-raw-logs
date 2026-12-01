@@ -22,8 +22,8 @@
     },
     "status": { "enum": ["ok", "error"] },
     "failure_reason": {
-      "enum": ["out_of_memory", "model_load_failed", "benchmark_failed", "timeout", "other"],
-      "description": "Present only when status is error."
+      "enum": ["out_of_memory", "model_load_failed", "benchmark_failed", "timeout", "other", "download_failed", "checksum_mismatch"],
+      "description": "Present only when status is error. download_failed: the GGUF could not be downloaded or its size did not match. checksum_mismatch: the SHA-256 did not match."
     },
     "exit_code": { "type": "integer" },
     "timestamp_utc": { "type": "string", "format": "date-time" },
