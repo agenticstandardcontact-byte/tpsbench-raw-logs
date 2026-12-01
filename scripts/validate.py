@@ -1,12 +1,20 @@
 #!/usr/bin/env python3
-"""Validate every run folder under runs/ and examples/.
+"""Validate run folders against schema/run-manifest.schema.json.
 
     pip install jsonschema
-    python3 scripts/validate.py
+    python3 scripts/validate.py                  # this repo's runs/ and examples/
+    python3 scripts/validate.py path/to/run_dir  # one or more run folders (must contain manifest.json)
+    python3 scripts/validate.py path/to/runs     # a runs/<date>/<run_id>/ tree
 
-Checks: manifest validates against schema/run-manifest.schema.json, run_id equals the
-folder name, every listed file exists with the recorded SHA-256 and size, and no
-unlisted files are present. Exits non-zero on any problem.
+Checks: the manifest matches the schema, run_id equals the folder name, every listed
+file exists with the recorded SHA-256 and size, and no unlisted files are present.
+When run with no arguments, folders under this repository's runs/ must have
+run_kind "benchmark". Explicit paths are checked for schema and SHA-256 only
+(so a local smoke-test under an output runs/ directory is allowed). Exits non-zero
+on any problem.
+
+On Debian 13, `pip install jsonschema` is blocked by PEP 668; use
+`sudo apt install python3-jsonschema` or a virtualenv.
 """
 import hashlib, json, os, sys
 
@@ -54,22 +62,78 @@ def check_run(run_dir, expect_layout):
     return problems
 
 
-def main():
-    problems, n = [], 0
-    runs = os.path.join(ROOT, "runs")
-    for date in sorted(os.listdir(runs)):
-        dpath = os.path.join(runs, date)
+def is_run_dir(path):
+    return os.path.isdir(path) and os.path.isfile(os.path.join(path, "manifest.json"))
+
+
+def walk_runs_tree(root):
+    """Yield (run_dir, expect_layout) for a runs/<date>/<run_id>/ tree."""
+    for date in sorted(os.listdir(root)):
+        dpath = os.path.join(root, date)
         if not os.path.isdir(dpath):
             continue
         for name in sorted(os.listdir(dpath)):
-            problems += check_run(os.path.join(dpath, name), True)
+            yield os.path.join(dpath, name), True
+
+
+def collect(paths):
+    problems, n = [], 0
+    if not paths:
+        runs = os.path.join(ROOT, "runs")
+        if os.path.isdir(runs):
+            for run_dir, layout in walk_runs_tree(runs):
+                problems += check_run(run_dir, layout)
+                n += 1
+        ex = os.path.join(ROOT, "examples")
+        for name in sorted(os.listdir(ex)) if os.path.isdir(ex) else []:
+            p = os.path.join(ex, name)
+            if not os.path.isdir(p):
+                continue
+            problems += check_run(p, False)
             n += 1
-    ex = os.path.join(ROOT, "examples")
-    for name in sorted(os.listdir(ex)) if os.path.isdir(ex) else []:
-        if not os.path.isdir(os.path.join(ex, name)):
+        return problems, n
+
+    for raw in paths:
+        path = os.path.abspath(raw)
+        if is_run_dir(path):
+            problems += check_run(path, False)
+            n += 1
             continue
-        problems += check_run(os.path.join(ex, name), False)
-        n += 1
+        if not os.path.isdir(path):
+            problems.append(f"{raw}: not a directory")
+            n += 1
+            continue
+        # A runs/<date>/<run_id> tree, or a directory of run folders (e.g. examples/).
+        dated = [os.path.join(path, d) for d in sorted(os.listdir(path))
+                 if os.path.isdir(os.path.join(path, d)) and not is_run_dir(os.path.join(path, d))]
+        if dated and any(
+            is_run_dir(os.path.join(dpath, name))
+            for dpath in dated
+            for name in os.listdir(dpath)
+        ):
+            for run_dir, _layout in walk_runs_tree(path):
+                problems += check_run(run_dir, False)
+                n += 1
+        else:
+            found = False
+            for name in sorted(os.listdir(path)):
+                p = os.path.join(path, name)
+                if is_run_dir(p):
+                    problems += check_run(p, False)
+                    n += 1
+                    found = True
+            if not found:
+                problems.append(f"{raw}: no run folders found (need a directory containing manifest.json)")
+                n += 1
+    return problems, n
+
+
+def main():
+    args = [a for a in sys.argv[1:] if a not in ("-h", "--help")]
+    if "-h" in sys.argv[1:] or "--help" in sys.argv[1:]:
+        print(__doc__.strip())
+        sys.exit(0)
+    problems, n = collect(args)
     for p in problems:
         print("FAIL", p)
     print(f"checked {n} run folder(s): {'FAILED' if problems else 'OK'}")

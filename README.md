@@ -65,8 +65,9 @@ Main fields:
 To check a run yourself:
 
 ```bash
-pip install jsonschema
-python3 scripts/validate.py
+pip install jsonschema   # on Debian 13: sudo apt install python3-jsonschema  (PEP 668)
+python3 scripts/validate.py                         # this repo's runs/ and examples/
+python3 scripts/validate.py /path/to/a/run-folder   # or a runs/<date>/<run_id>/ tree
 ```
 
 ## Benchmark harness
