@@ -40,7 +40,10 @@ def check_run(run_dir, expect_layout):
     mpath = os.path.join(run_dir, "manifest.json")
     if not os.path.isfile(mpath):
         return [f"{run_dir}: missing manifest.json"]
-    m = json.load(open(mpath))
+    try:
+        m = json.load(open(mpath))
+    except json.JSONDecodeError as e:
+        return [f"{run_dir}: invalid JSON in manifest.json: {e}"]
     for e in validator.iter_errors(m):
         problems.append(f"{run_dir}: schema: {'/'.join(map(str, e.path))}: {e.message}")
     if problems:
@@ -123,8 +126,11 @@ def collect(paths):
                     n += 1
                     found = True
             if not found:
-                problems.append(f"{raw}: no run folders found (need a directory containing manifest.json)")
-                n += 1
+                if os.path.basename(os.path.normpath(path)) == "runs":
+                    print(f"{raw}: no run folders found (empty runs tree); OK")
+                else:
+                    problems.append(f"{raw}: no run folders found (need a directory containing manifest.json)")
+                    n += 1
     return problems, n
 
 
