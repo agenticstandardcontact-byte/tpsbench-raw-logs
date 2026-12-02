@@ -122,9 +122,11 @@ more than one GPU is visible, the harness logs a warning and still benchmarks de
 
 ### Models and quantisations
 
-Eight model/quant configurations are run on each card (four models, each at Q4_K_M and
-Q8_0). Files are downloaded from a pinned Hugging Face revision and checked against the
-published SHA-256 and file size before the run.
+Panel version 1.0 (`bench.config.json`) has eight model/quant configurations: four models, each
+at Q4_K_M and Q8_0. The 2 December 2026 RTX 3090 session also ran Qwen3.8-27B at Q4_K_M only, from
+the next panel definition (`bench.config.next.json`, 1.1-next), with the same llama.cpp build and
+settings. Its Q8_0 file (29.1 GB) does not fit in 24 GB. Files are downloaded from a pinned
+Hugging Face revision and checked against the published SHA-256 and file size before the run.
 
 | Model | Slug | Quant | File | Hugging Face repo | Revision | Size (bytes) | SHA-256 |
 | --- | --- | --- | --- | --- | --- | ---: | --- |
@@ -136,6 +138,7 @@ published SHA-256 and file size before the run.
 | Qwen2.5 14B Instruct | `qwen2.5-14b-instruct` | Q8_0 | `Qwen2.5-14B-Instruct-Q8_0.gguf` | `bartowski/Qwen2.5-14B-Instruct-GGUF` | `05244aa5d871c661c80082a15d3bce44714d068d` | 15701598336 | `23ca481b8226b2492ba8f3eb7af41e0f99d8605c16fb6dec7bc5cf6716b673cf` |
 | Mistral 7B Instruct v0.3 | `mistral-7b-instruct-v0.3` | Q4_K_M | `Mistral-7B-Instruct-v0.3-Q4_K_M.gguf` | `bartowski/Mistral-7B-Instruct-v0.3-GGUF` | `61fd4167fff3ab01ee1cfe0da183fa27a944db48` | 4372812000 | `1270d22c0fbb3d092fb725d4d96c457b7b687a5f5a715abe1e818da303e562b6` |
 | Mistral 7B Instruct v0.3 | `mistral-7b-instruct-v0.3` | Q8_0 | `Mistral-7B-Instruct-v0.3-Q8_0.gguf` | `bartowski/Mistral-7B-Instruct-v0.3-GGUF` | `61fd4167fff3ab01ee1cfe0da183fa27a944db48` | 7702565088 | `404857e776114baada71a08ebd3bba79d721ec7fca99705e7e7b892ae8bc583f` |
+| Qwen3.8-27B (1.1-next only) | `qwen3.8-27b` | Q4_K_M | `Qwen3.8-27B-Q4_K_M.gguf` | `bartowski/Qwen3.8-27B-GGUF` | `87410e7b9a5c21e6ca70c0c9cc5237de909fe621` | 17442399968 | `880a52af8317974f7b4b064a6bc29ff49e188b91aa218e08eea3078b6b1cc673` |
 
 Changing that config changes what is measured. The site repository bumps `config_version`
 and updates the methodology page when it does.
