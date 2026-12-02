@@ -76,6 +76,8 @@ def walk_runs_tree(root):
         if not os.path.isdir(dpath):
             continue
         for name in sorted(os.listdir(dpath)):
+            if name == "README.md" and os.path.isfile(os.path.join(dpath, name)):
+                continue  # a per-date note (e.g. a run that could not write its folder), not a run
             yield os.path.join(dpath, name), True
 
 
