@@ -1,0 +1,3 @@
+### fixture (not a measurement)
+CPU-only synthetic quality fixture for CI re-score.
+Hostname omitted. No GPU.

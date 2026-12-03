@@ -1,0 +1,30 @@
+{
+  "tpsbench_commit": "1d313f542de0922fc6ad3f3c289de227e62259aa",
+  "source": {
+    "repo": "agenticstandardcontact-byte/tpsbench",
+    "paths": {
+      "schema/run-manifest.schema.json": "pipeline/schema/run-manifest.schema.json",
+      "scripts/quality-pipeline/": "pipeline/ (eval.config.json, evals/subsets/, tools/ scorer files)"
+    }
+  },
+  "files": {
+    "schema/run-manifest.schema.json": "07aa8c04b94de2d2b88b9cbabd7a38345a0373b0b0fb86b82f4f870e16a7b4c4",
+    "scripts/quality-pipeline/eval.config.json": "67f604b3b74b2407e28d335457a196c89fd01ffee64fac4f37d797a222b79a78",
+    "scripts/quality-pipeline/evals/subsets/gsm8k.json": "aee002ce1571478c0c47d95097292b83956f70d02e0436572a4ae74c6b2bb958",
+    "scripts/quality-pipeline/evals/subsets/humanevalplus.json": "9efc1e035f5342419c1096f66c5d23ac4a3626352764a177ba8424c7d47620c0",
+    "scripts/quality-pipeline/evals/subsets/ifeval.json": "a7ebfac360d6d944b84deb5280ea1222c72b84d7214942f86235a14d14f46b02",
+    "scripts/quality-pipeline/evals/subsets/mbppplus.json": "77bcca2aa8d53b9a5d38c5a670b5c388aecb403aae7b252008eaeacb4e39226b",
+    "scripts/quality-pipeline/evals/subsets/mmlu-pro.json": "472c10e8801b5758358a1b729278ef2fd13965fa979b6b20e8683105c31997af",
+    "scripts/quality-pipeline/tools/eval_datasets.py": "b836288c492b5410510e15416723feeff5ffe9a2bf07e3da7ae88ae09d0c493c",
+    "scripts/quality-pipeline/tools/eval_score.py": "a82018eda98ae1a3993725d1a58d07dbba887c941808465b9a948944cfb260a4",
+    "scripts/quality-pipeline/tools/ifeval/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "scripts/quality-pipeline/tools/ifeval/__init__.py": "9a36684eb4977e3b53dc70efcddffb065809d2ada45a2673ff642dd1844511ce",
+    "scripts/quality-pipeline/tools/ifeval/instructions.py": "51d9df9f9315316b40fdf15a4f87f11f792b4b63361f5290d1a8d0bf0b36c8c1",
+    "scripts/quality-pipeline/tools/ifeval/instructions_registry.py": "43d59c634735d8aaf036bcda3df8a497392473d04dc76d557b5d1d29090a5afc",
+    "scripts/quality-pipeline/tools/ifeval/instructions_util.py": "7754b93305c6d96319074930d411e62f0166d87a0cb6496e61152c374cae23a4",
+    "scripts/quality-pipeline/tools/make_manifest.py": "2279311b2786baf8599451347eb2ec7fc761d3a68c183ee4fd6b850045ce4fc3",
+    "scripts/quality-pipeline/tools/quality_scores.py": "9f62aa266b1c48eade89e73640fc26c4124fb182644badf1e3bfe1e7f32b3ced",
+    "scripts/quality-pipeline/tools/sandbox/Dockerfile": "611e42a2b44d83c9e80a2e0b1a4267deb1652ec2e517c7c39c2f57b0fdabaa28",
+    "scripts/quality-pipeline/tools/sandbox/harness.py": "c6b1eb978d3f0bb6d773c6974965707b84c52841552e0a008b83eba876632173"
+  }
+}
