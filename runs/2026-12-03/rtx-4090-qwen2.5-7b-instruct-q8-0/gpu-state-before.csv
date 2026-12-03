@@ -1,0 +1,2 @@
+timestamp, temperature.gpu, power.draw [W], power.limit [W], clocks.current.sm [MHz], clocks.max.sm [MHz], clocks.current.memory [MHz], clocks.max.memory [MHz], utilization.gpu [%], memory.used [MiB], memory.total [MiB], pstate, clocks_event_reasons.active
+2026/12/03 08:34:50.482, 35, 23.61 W, 450.00 W, 210 MHz, 3135 MHz, 405 MHz, 10501 MHz, 0 %, 1 MiB, 24564 MiB, P8, 0x0000000000000001

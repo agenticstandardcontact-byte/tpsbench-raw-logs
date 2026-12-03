@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0",
+  "run_id": "rtx-4090-mistral-7b-instruct-v0.3-q4-k-m",
+  "run_kind": "benchmark",
+  "status": "ok",
+  "exit_code": 0,
+  "timestamp_utc": "2026-12-03T08:39:46Z",
+  "duration_seconds": 6.656,
+  "provider": "runpod",
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 4090",
+    "slug": "rtx-4090",
+    "vram_mib": 24564,
+    "driver_version": "595.112.07",
+    "cuda_version": "13.2",
+    "compute_capability": "8.9",
+    "count_on_host": 1,
+    "power_limit_w": 450.0,
+    "backend": "CUDA"
+  },
+  "cpu": {
+    "model": "Intel(R) Xeon(R) Gold 6133 CPU @ 2.50GHz",
+    "threads": 80,
+    "ram_mib": 257558
+  },
+  "os": {
+    "pretty_name": "Ubuntu 24.04.3 LTS",
+    "kernel": "6.8.0-149-generic",
+    "container": null
+  },
+  "llama_cpp": {
+    "repo": "https://github.com/ggml-org/llama.cpp",
+    "commit": "918fe468dbaae80bcdaf975c1b368023f2578ead",
+    "tag": "b12843",
+    "build_flags": [
+      "-DCMAKE_BUILD_TYPE=Release",
+      "-DLLAMA_CURL=OFF",
+      "-DLLAMA_OPENSSL=OFF",
+      "-DGGML_CUDA=ON",
+      "-DCMAKE_CUDA_ARCHITECTURES=89"
+    ],
+    "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0"
+  },
+  "model": {
+    "slug": "mistral-7b-instruct-v0.3",
+    "display_name": "Mistral 7B Instruct v0.3",
+    "hf_repo": "bartowski/Mistral-7B-Instruct-v0.3-GGUF",
+    "hf_revision": "61fd4167fff3ab01ee1cfe0da183fa27a944db48",
+    "filename": "Mistral-7B-Instruct-v0.3-Q4_K_M.gguf",
+    "quant": "Q4_K_M",
+    "size_bytes": 4372812000,
+    "sha256": "1270d22c0fbb3d092fb725d4d96c457b7b687a5f5a715abe1e818da303e562b6"
+  },
+  "settings": {
+    "n_prompt": 512,
+    "n_gen": 128,
+    "n_gpu_layers": 99,
+    "repetitions": 5,
+    "extra_args": []
+  },
+  "command": "llama-bench -m Mistral-7B-Instruct-v0.3-Q4_K_M.gguf -p 512 -n 128 -ngl 99 -r 5 -o json",
+  "files": [
+    {
+      "name": "gpu-state-after.csv",
+      "role": "gpu-state",
+      "sha256": "0c32114edf50c3b92a906eb5f96803a78ed61194c68f1363f4a49668b77ae535",
+      "bytes": 395
+    },
+    {
+      "name": "gpu-state-before.csv",
+      "role": "gpu-state",
+      "sha256": "832045c4f5cf0a4922716e1b3bac8ed4038805f7e016ff42d4fd5626e3585fb8",
+      "bytes": 390
+    },
+    {
+      "name": "llama-bench.json",
+      "role": "benchmark-output",
+      "sha256": "7c7e465359de4bd78ec7d6ef5d9c8e58194b7848b080a4ea76597919205c0b1e",
+      "bytes": 2633
+    },
+    {
+      "name": "llama-bench.stderr.txt",
+      "role": "benchmark-stderr",
+      "sha256": "df162b28ebd3bb89eb8c027abef29024c7d44d0751ec8d34b0b5da41d9e45c7e",
+      "bytes": 149
+    },
+    {
+      "name": "system-info.txt",
+      "role": "system-info",
+      "sha256": "2d53f47689121cb5d29c210d4c9e0537f9411ce3db597d0bff7311b0345ebff0",
+      "bytes": 21105
+    }
+  ]
+}
