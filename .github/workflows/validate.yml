@@ -14,3 +14,32 @@ jobs:
           python-version: "3.12"
       - run: pip install jsonschema
       - run: python scripts/validate.py
+      - run: python -m unittest discover -s tests -v
+  rescore:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install sandbox tools
+        run: sudo apt-get update && sudo apt-get install -y bubblewrap python3-numpy
+      - name: Install scorer Python packages
+        run: pip install jsonschema pyarrow nltk==3.9.2 langdetect==1.0.9 absl-py==2.3.1 immutabledict==4.2.1
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/tpsbench-datasets
+            ~/nltk_data
+          key: quality-eval-1.0-${{ hashFiles('scripts/quality-pipeline/eval.config.json') }}
+      - name: Fetch pinned datasets and NLTK punkt_tab
+        run: |
+          python scripts/quality-pipeline/tools/eval_datasets.py fetch --cache "$HOME/.cache/tpsbench-datasets"
+          python - <<'PY'
+          import os, nltk
+          p = os.path.expanduser("~/nltk_data")
+          os.makedirs(p, exist_ok=True)
+          nltk.download("punkt_tab", download_dir=p)
+          PY
+      - name: Re-score published quality runs (eval_score.py --check)
+        run: python scripts/rescore.py --cache "$HOME/.cache/tpsbench-datasets" --nltk-data "$HOME/nltk_data" --sandbox bwrap

@@ -2,32 +2,77 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/agenticstandardcontact-byte/tpsbench-raw-logs/blob/main/schema/run-manifest.schema.json",
   "title": "TPS Bench run manifest",
-  "description": "Describes one llama-bench run (one GPU, one model file, one quantisation) and points at the unedited raw files that back it. Every published TPS Bench figure must be traceable to a manifest like this.",
+  "description": "Describes one run (one GPU, one model file, one quantisation) and points at the unedited raw files that back it. run_type speed (default) = a llama-bench run; run_type quality (schema 1.1, TB-33) = a quality-eval run with a quality block and a quality/ sub-folder. Every published TPS Bench figure must be traceable to a manifest like this.",
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "schema_version", "run_id", "run_kind", "status", "timestamp_utc", "provider",
-    "gpu", "cpu", "os", "llama_cpp", "model", "settings", "command", "files"
+    "schema_version",
+    "run_id",
+    "run_kind",
+    "status",
+    "timestamp_utc",
+    "provider",
+    "gpu",
+    "cpu",
+    "os",
+    "llama_cpp",
+    "model",
+    "settings",
+    "command",
+    "files"
   ],
   "properties": {
-    "schema_version": { "const": "1.0" },
+    "schema_version": {
+      "enum": [
+        "1.0",
+        "1.1"
+      ],
+      "description": "1.1 adds run_type, the quality block and withheld files. 1.0 manifests stay valid."
+    },
     "run_id": {
       "type": "string",
       "pattern": "^[a-z0-9][a-z0-9._-]*$",
       "description": "Unique id, equal to the run folder name: <gpu-slug>-<model-slug>-<quant-slug>."
     },
     "run_kind": {
-      "enum": ["benchmark", "smoke-test", "fixture"],
+      "enum": [
+        "benchmark",
+        "smoke-test",
+        "fixture"
+      ],
       "description": "benchmark = a real measured run eligible for publication. smoke-test = a pipeline check that must never be published as a result. fixture = synthetic or sample data used only for testing the tooling."
     },
-    "status": { "enum": ["ok", "error"] },
-    "failure_reason": {
-      "enum": ["out_of_memory", "model_load_failed", "benchmark_failed", "timeout", "other", "download_failed", "checksum_mismatch"],
-      "description": "Present only when status is error. download_failed: the GGUF could not be downloaded or its size did not match. checksum_mismatch: the SHA-256 did not match."
+    "status": {
+      "enum": [
+        "ok",
+        "error"
+      ]
     },
-    "exit_code": { "type": "integer" },
-    "timestamp_utc": { "type": "string", "format": "date-time" },
-    "duration_seconds": { "type": "number", "minimum": 0 },
+    "failure_reason": {
+      "enum": [
+        "out_of_memory",
+        "model_load_failed",
+        "benchmark_failed",
+        "timeout",
+        "other",
+        "download_failed",
+        "checksum_mismatch",
+        "eval_timeout",
+        "server_failed"
+      ],
+      "description": "Present only when status is error. download_failed: the GGUF could not be downloaded or its size did not match. checksum_mismatch: the SHA-256 did not match. eval_timeout / server_failed: quality runs only (time box reached, or llama-server failed to start or serve)."
+    },
+    "exit_code": {
+      "type": "integer"
+    },
+    "timestamp_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "duration_seconds": {
+      "type": "number",
+      "minimum": 0
+    },
     "provider": {
       "type": "string",
       "description": "Where the machine ran, e.g. runpod, vast.ai, self-hosted, local."
@@ -35,101 +80,564 @@
     "gpu": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["name", "vram_mib", "driver_version", "backend"],
+      "required": [
+        "name",
+        "vram_mib",
+        "driver_version",
+        "backend"
+      ],
       "properties": {
-        "name": { "type": "string", "description": "As reported by the driver, e.g. NVIDIA GeForce RTX 4090. For CPU-only runs use \"none\"." },
-        "slug": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
-        "vram_mib": { "type": "integer", "minimum": 0 },
-        "driver_version": { "type": "string" },
-        "cuda_version": { "type": ["string", "null"], "description": "CUDA version reported by nvidia-smi (driver max) or nvcc (toolkit)." },
-        "compute_capability": { "type": ["string", "null"] },
-        "count_on_host": { "type": "integer", "minimum": 0, "description": "GPUs visible on the machine. Runs always use device 0 only." },
-        "power_limit_w": { "type": ["number", "null"] },
-        "backend": { "enum": ["CUDA", "CPU", "Vulkan", "Metal", "ROCm"] }
+        "name": {
+          "type": "string",
+          "description": "As reported by the driver, e.g. NVIDIA GeForce RTX 4090. For CPU-only runs use \"none\"."
+        },
+        "slug": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        },
+        "vram_mib": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "driver_version": {
+          "type": "string"
+        },
+        "cuda_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "CUDA version reported by nvidia-smi (driver max) or nvcc (toolkit)."
+        },
+        "compute_capability": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "count_on_host": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "GPUs visible on the machine. Runs always use device 0 only."
+        },
+        "power_limit_w": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "backend": {
+          "enum": [
+            "CUDA",
+            "CPU",
+            "Vulkan",
+            "Metal",
+            "ROCm"
+          ]
+        }
       }
     },
     "cpu": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["model", "threads"],
+      "required": [
+        "model",
+        "threads"
+      ],
       "properties": {
-        "model": { "type": "string" },
-        "threads": { "type": "integer", "minimum": 1 },
-        "ram_mib": { "type": ["integer", "null"] }
+        "model": {
+          "type": "string"
+        },
+        "threads": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "ram_mib": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
       }
     },
     "os": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["pretty_name", "kernel"],
+      "required": [
+        "pretty_name",
+        "kernel"
+      ],
       "properties": {
-        "pretty_name": { "type": "string" },
-        "kernel": { "type": "string" },
-        "container": { "type": ["string", "null"], "description": "Container image or runtime if known." }
+        "pretty_name": {
+          "type": "string"
+        },
+        "kernel": {
+          "type": "string"
+        },
+        "container": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Container image or runtime if known."
+        }
       }
     },
     "llama_cpp": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["commit", "build_flags"],
+      "required": [
+        "commit",
+        "build_flags"
+      ],
       "properties": {
-        "repo": { "type": "string" },
-        "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
-        "tag": { "type": ["string", "null"] },
-        "build_flags": { "type": "array", "items": { "type": "string" } },
-        "compiler": { "type": ["string", "null"] }
+        "repo": {
+          "type": "string"
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "tag": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "build_flags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "compiler": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
       }
     },
     "model": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["slug", "hf_repo", "filename", "quant", "size_bytes", "sha256"],
+      "required": [
+        "slug",
+        "hf_repo",
+        "filename",
+        "quant",
+        "size_bytes",
+        "sha256"
+      ],
       "properties": {
-        "slug": { "type": "string", "pattern": "^[a-z0-9][a-z0-9.-]*$" },
-        "display_name": { "type": "string" },
-        "hf_repo": { "type": "string" },
-        "hf_revision": { "type": ["string", "null"] },
-        "filename": { "type": "string" },
-        "quant": { "type": "string" },
-        "size_bytes": { "type": "integer", "minimum": 1 },
-        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        "slug": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9.-]*$"
+        },
+        "display_name": {
+          "type": "string"
+        },
+        "hf_repo": {
+          "type": "string"
+        },
+        "hf_revision": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "filename": {
+          "type": "string"
+        },
+        "quant": {
+          "type": "string"
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
       }
     },
     "settings": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["n_prompt", "n_gen", "n_gpu_layers", "repetitions"],
+      "required": [
+        "n_gpu_layers"
+      ],
       "properties": {
-        "n_prompt": { "type": "integer", "minimum": 1 },
-        "n_gen": { "type": "integer", "minimum": 1 },
-        "n_gpu_layers": { "type": "integer", "minimum": 0 },
-        "repetitions": { "type": "integer", "minimum": 1 },
-        "extra_args": { "type": "array", "items": { "type": "string" } }
+        "n_prompt": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "n_gen": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "n_gpu_layers": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "repetitions": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "extra_args": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "n_ctx": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "n_parallel": {
+          "type": "integer",
+          "minimum": 1
+        }
       }
     },
-    "command": { "type": "string", "description": "The exact llama-bench command line that was run." },
-    "notes": { "type": "string" },
+    "command": {
+      "type": "string",
+      "description": "The exact llama-bench command line (speed runs) or llama-server command line (quality runs)."
+    },
+    "notes": {
+      "type": "string"
+    },
     "files": {
       "type": "array",
       "minItems": 1,
-      "description": "Every raw file in the run folder (except manifest.json itself) with its SHA-256, so tampering is detectable.",
+      "description": "Every raw file in the run folder (except manifest.json itself), including quality/* for quality runs, with its SHA-256, so tampering is detectable.",
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["name", "sha256", "bytes"],
+        "required": [
+          "name",
+          "sha256",
+          "bytes"
+        ],
         "properties": {
-          "name": { "type": "string" },
-          "role": { "enum": ["benchmark-output", "benchmark-stderr", "system-info", "gpu-state", "other"] },
-          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
-          "bytes": { "type": "integer", "minimum": 0 }
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "benchmark-output",
+              "benchmark-stderr",
+              "system-info",
+              "gpu-state",
+              "other",
+              "eval-items",
+              "eval-scores",
+              "kld-output",
+              "eval-server-log",
+              "eval-sandbox-log"
+            ]
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "withheld": {
+            "type": "boolean",
+            "default": false,
+            "description": "File is kept in the private tpsbench-withheld repo, not in this tree (design §7.6). Hash and size prove a later release is the same bytes."
+          },
+          "withheld_reason": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "run_type": {
+      "enum": [
+        "speed",
+        "quality"
+      ],
+      "default": "speed",
+      "description": "speed = llama-bench run (default when absent); quality = quality-eval run (design §7)."
+    },
+    "quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "mode",
+        "eval_config_version",
+        "eval_config_sha256",
+        "server_command",
+        "sampling",
+        "suites"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "ok",
+            "error",
+            "partial"
+          ]
+        },
+        "failure_reason": {
+          "enum": [
+            "eval_timeout",
+            "server_failed",
+            "sandbox_failed",
+            "kld_failed",
+            "other"
+          ]
+        },
+        "mode": {
+          "enum": [
+            "full",
+            "canary"
+          ]
+        },
+        "eval_config_version": {
+          "type": "string"
+        },
+        "eval_config_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "prompt_pack_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "server_command": {
+          "type": "string"
+        },
+        "perplexity_command": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "chat_template_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "sampling": {
+          "type": "object"
+        },
+        "reference_run_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kld_role": {
+          "enum": [
+            "reference",
+            "compare",
+            "none"
+          ]
+        },
+        "kld_status": {
+          "enum": [
+            "ok",
+            "error",
+            "skipped"
+          ]
+        },
+        "kld_base_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "kld_corpus": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "url": {
+              "type": "string"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "member_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "chunks": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "ctx": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "item_limit": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "smoke tests only: items per suite were capped"
+        },
+        "suites": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "n_items",
+              "status"
+            ],
+            "properties": {
+              "name": {
+                "enum": [
+                  "humanevalplus",
+                  "mbppplus",
+                  "gsm8k",
+                  "mmlu-pro",
+                  "ifeval"
+                ]
+              },
+              "dataset": {
+                "type": "string"
+              },
+              "revision": {
+                "type": "string"
+              },
+              "data_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "subset_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "n_items": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "status": {
+                "enum": [
+                  "ok",
+                  "error"
+                ]
+              },
+              "failure_reason": {
+                "type": "string"
+              },
+              "duration_seconds": {
+                "type": "number",
+                "minimum": 0
+              },
+              "gen_tokens": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "scorer": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "commit": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "sandbox": {
+              "enum": [
+                "docker",
+                "bwrap"
+              ]
+            },
+            "sandbox_image": {
+              "type": "string"
+            },
+            "versions": {
+              "type": "object"
+            }
+          }
         }
       }
     }
   },
   "allOf": [
     {
-      "if": { "properties": { "status": { "const": "error" } }, "required": ["status"] },
-      "then": { "required": ["failure_reason"] }
+      "if": {
+        "properties": {
+          "status": {
+            "const": "error"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "failure_reason"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "run_type": {
+            "const": "quality"
+          }
+        },
+        "required": [
+          "run_type"
+        ]
+      },
+      "then": {
+        "required": [
+          "quality"
+        ],
+        "properties": {
+          "schema_version": {
+            "const": "1.1"
+          },
+          "settings": {
+            "required": [
+              "n_ctx",
+              "n_gpu_layers",
+              "n_parallel"
+            ]
+          }
+        }
+      },
+      "else": {
+        "not": {
+          "required": [
+            "quality"
+          ]
+        },
+        "properties": {
+          "settings": {
+            "required": [
+              "n_prompt",
+              "n_gen",
+              "n_gpu_layers",
+              "repetitions"
+            ]
+          }
+        }
+      }
     }
   ]
 }

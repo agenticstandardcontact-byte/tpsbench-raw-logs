@@ -1,0 +1,272 @@
+{
+  "eval_config_version": "1.0",
+  "description": "TPS Bench quality evals (TB-32 design, docs/quality-eval-design.md). Changing anything here changes what is measured: bump eval_config_version. Scores from different versions are never mixed.",
+  "llama_cpp": {
+    "repo": "https://github.com/ggml-org/llama.cpp",
+    "tag": "b12843",
+    "commit": "918fe468dbaae80bcdaf975c1b368023f2578ead",
+    "targets": [
+      "llama-server",
+      "llama-perplexity"
+    ]
+  },
+  "server": {
+    "args": [
+      "-ngl",
+      "99",
+      "-c",
+      "4096",
+      "-np",
+      "1",
+      "-b",
+      "2048",
+      "-ub",
+      "512",
+      "-fa",
+      "on",
+      "--jinja",
+      "--no-webui",
+      "--seed",
+      "1234",
+      "--host",
+      "127.0.0.1"
+    ],
+    "port": 18089,
+    "startup_timeout_seconds": 600,
+    "request_timeout_seconds": 600
+  },
+  "sampling": {
+    "temperature": 0,
+    "top_k": 1,
+    "top_p": 1,
+    "min_p": 0,
+    "repeat_penalty": 1,
+    "seed": 1234,
+    "n_parallel": 1,
+    "ctx": 4096,
+    "cache_prompt": false,
+    "flash_attn": "on"
+  },
+  "suites": [
+    {
+      "name": "humanevalplus",
+      "group": "coding",
+      "metric": "pass@1 (base + plus tests)",
+      "n_items": 164,
+      "max_tokens": 512,
+      "source": {
+        "dataset": "evalplus/humanevalplus",
+        "revision": "d32357cf319e50e9c8d8dab5ea876c72b0fd321b",
+        "data_file": "data/test-00000-of-00001-5973903632b82d40.parquet",
+        "data_sha256": "4436f5c03d77c17e0cbc57543b90665b5c1266f55a43992a5ed7922cd34a7558",
+        "licence": "Apache-2.0"
+      },
+      "subset_file": "evals/subsets/humanevalplus.json",
+      "subset_sha256": "9efc1e035f5342419c1096f66c5d23ac4a3626352764a177ba8424c7d47620c0",
+      "prompt_template": "Complete the following Python function. Reply with the complete function in one ```python code block and no explanation.\n\n```python\n{prompt}\n```"
+    },
+    {
+      "name": "mbppplus",
+      "group": "coding",
+      "metric": "pass@1 (base + plus tests)",
+      "n_items": 100,
+      "max_tokens": 512,
+      "source": {
+        "dataset": "evalplus/mbppplus",
+        "revision": "b2d74c91837c3f2a20c1299ae98133cbe7cfa077",
+        "data_file": "data/test-00000-of-00001-d5781c9c51e02795.parquet",
+        "data_sha256": "dc20030b3788fccf617444edcb34138ef13d7e4fafd17bfcb8c1279dbb12399b",
+        "licence": "Apache-2.0"
+      },
+      "subset_file": "evals/subsets/mbppplus.json",
+      "subset_sha256": "77bcca2aa8d53b9a5d38c5a670b5c388aecb403aae7b252008eaeacb4e39226b",
+      "prompt_template": "{text}\nYour code should pass this test:\n{first_test}\nReply with the solution in one ```python code block and no explanation."
+    },
+    {
+      "name": "gsm8k",
+      "group": "text",
+      "metric": "exact match of final number",
+      "n_items": 100,
+      "max_tokens": 512,
+      "source": {
+        "dataset": "openai/gsm8k",
+        "revision": "740312add88f781978c0658806c59bc2815b9866",
+        "data_file": "main/test-00000-of-00001.parquet",
+        "data_sha256": "ee7b8da9e381df27b9e3f7758a159ab2bdaa4dbaa910546cbbc47e0cb44e4f59",
+        "licence": "MIT"
+      },
+      "subset_file": "evals/subsets/gsm8k.json",
+      "subset_sha256": "aee002ce1571478c0c47d95097292b83956f70d02e0436572a4ae74c6b2bb958",
+      "prompt_template": "Solve the following maths problem. Think step by step, then give the final answer on the last line as \"Answer: <number>\".\n\n{question}"
+    },
+    {
+      "name": "mmlu-pro",
+      "group": "text",
+      "metric": "accuracy, zero-shot, options A-J",
+      "n_items": 140,
+      "per_category": 10,
+      "max_tokens": 1024,
+      "source": {
+        "dataset": "TIGER-Lab/MMLU-Pro",
+        "revision": "b189ec765aa7ed75c8acfea42df31fdae71f97be",
+        "data_file": "data/test-00000-of-00001.parquet",
+        "data_sha256": "0e24a191921c2f453518a537a8b2117bd137e7714d4ef1565e9ba06c1ecb9ad8",
+        "licence": "MIT"
+      },
+      "subset_file": "evals/subsets/mmlu-pro.json",
+      "subset_sha256": "472c10e8801b5758358a1b729278ef2fd13965fa979b6b20e8683105c31997af",
+      "prompt_template": "The following is a multiple-choice question about {category}. Think step by step, then finish with \"The answer is (X)\" where X is the letter of the correct option.\n\nQuestion: {question}\nOptions:\n{options}"
+    },
+    {
+      "name": "ifeval",
+      "group": "text",
+      "metric": "prompt-level strict accuracy (instruction-level loose also stored)",
+      "n_items": 100,
+      "max_tokens": 1024,
+      "source": {
+        "dataset": "google/IFEval",
+        "revision": "966cd89545d6b6acfd7638bc708b98261ca58e84",
+        "data_file": "ifeval_input_data.jsonl",
+        "data_sha256": "6a85310ca8ce15eff755aa08a3a4ff931c7e273e7515ebb3c492ea85fd8288f2",
+        "licence": "Apache-2.0"
+      },
+      "subset_file": "evals/subsets/ifeval.json",
+      "subset_sha256": "a7ebfac360d6d944b84deb5280ea1222c72b84d7214942f86235a14d14f46b02",
+      "prompt_template": "{prompt}"
+    }
+  ],
+  "extra_sources": {
+    "humaneval-base": {
+      "dataset": "openai/openai_humaneval",
+      "revision": "7dce6050a7d6d172f3cc5c32aa97f52fa1a2e544",
+      "data_file": "openai_humaneval/test-00000-of-00001.parquet",
+      "data_sha256": "2f2871a15fbc95b6c683043359f4ed8e144c5a1c4f24f25f66bc51f598dfcfb6",
+      "licence": "MIT",
+      "use": "original HumanEval tests, for the stored base-only pass rate (HumanEval+ itself merges base and plus inputs)"
+    }
+  },
+  "prompt_pack": {
+    "file": "evals/prompts-v1.jsonl",
+    "sha256": "bb22aba732bf48efefddb5012d3c992b4593f28bcf16948119b12e7c0a1b440c",
+    "n_items": 604
+  },
+  "kld": {
+    "corpus": {
+      "dataset": "ggml-org/ci",
+      "revision": "927b3642933080f1b0e811e2f916e14c292992f9",
+      "file": "wikitext-2-raw-v1.zip",
+      "url": "https://huggingface.co/datasets/ggml-org/ci/resolve/927b3642933080f1b0e811e2f916e14c292992f9/wikitext-2-raw-v1.zip",
+      "sha256": "ef7edb566e3e2b2d31b29c1fdb0c89a4cc683597484c3dc2517919c615435a11",
+      "member": "wikitext-2-raw/wiki.test.raw",
+      "member_sha256": "173c87a53759e0201f33e0ccf978e510c2042d7f2cb78229d9a50d79b9e7dd08",
+      "licence": "CC BY-SA 3.0 / GFDL (never redistributed; hash and statistics only)"
+    },
+    "chunks": 64,
+    "ctx": 512,
+    "batch": 512,
+    "n_gpu_layers": 99,
+    "reference_quant": "Q8_0"
+  },
+  "modes": {
+    "full": {
+      "suites": {
+        "humanevalplus": null,
+        "mbppplus": null,
+        "gsm8k": null,
+        "mmlu-pro": null,
+        "ifeval": null
+      },
+      "kld_chunks": 64
+    },
+    "canary": {
+      "suites": {
+        "humanevalplus": 20,
+        "gsm8k": 20
+      },
+      "kld_chunks": 16,
+      "tolerance": {
+        "min_identical_fraction": 0.9,
+        "kld_rel": 0.2,
+        "kld_abs": 0.002
+      }
+    }
+  },
+  "time_boxes": {
+    "per_config_seconds": 4500,
+    "session_seconds": 34200,
+    "setup_seconds": 3600,
+    "canary_total_seconds": 1800,
+    "speed_session_cap_seconds": 7200
+  },
+  "scoring": {
+    "item_wall_seconds": 30,
+    "set_wall_seconds": 1200,
+    "suite_infra_error_threshold": 0.02,
+    "stderr_tail_bytes": 2048,
+    "pythonhashseed": 0,
+    "item_wall_note": "Design §3.4 said 10 s per item; the canonical Mbpp/599 solution needs ~11 s on the box (90 inputs up to 1e8), and the vendored HF tests have no EvalPlus per-test limits, so the per-item cap is 30 s wall / 40 s CPU. Set cap (20 min) unchanged.",
+    "test_patches": {
+      "HumanEval/32": {
+        "from": "assert _poly(*candidate(*inp), inp) <= 0.0001",
+        "to": "assert abs(_poly(*inp, candidate(*inp))) <= 0.0001",
+        "why": "The HF evalplus/humanevalplus test swaps the _poly arguments, so even the canonical solution fails; this restores the EvalPlus check |poly(xs, root)| <= 1e-4.",
+        "known_issue": "With the fix, the dataset's own canonical find_zero (bisection) still fails 7 of 886 ill-conditioned inputs (|poly(root)| up to 1e20) while the dataset's expected roots pass, so canonical solutions score 263/264 (TB-34 check 2 exception, open question for the Tech Lead/QA)."
+      }
+    }
+  },
+  "sandbox": {
+    "docker_image": "python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+    "dockerfile": "tools/sandbox/Dockerfile",
+    "docker_flags": [
+      "--network",
+      "none",
+      "--read-only",
+      "--tmpfs",
+      "/tmp:rw,size=64m,exec",
+      "--user",
+      "65534:65534",
+      "--cap-drop",
+      "ALL",
+      "--security-opt",
+      "no-new-privileges",
+      "--pids-limit",
+      "128",
+      "--memory",
+      "1g",
+      "--memory-swap",
+      "1g",
+      "--cpus",
+      "1",
+      "--ulimit",
+      "nofile=256",
+      "--ulimit",
+      "fsize=10485760"
+    ],
+    "rlimits": {
+      "as_bytes": 1073741824,
+      "nproc": 128,
+      "nofile": 256,
+      "fsize_bytes": 10485760,
+      "cpu_seconds": 40
+    }
+  },
+  "per_item_publication": {
+    "withhold_model_slugs": [
+      "llama-3.1-8b-instruct"
+    ],
+    "withhold_slug_prefixes": [
+      "llama"
+    ],
+    "reason": "pending CEO licence sign-off",
+    "note": "Removing a slug (dated commit citing the CEO approval) is the only way to release per-item outputs. Any new Llama-family slug is withheld by prefix until listed in release_approved_slugs.",
+    "release_approved_slugs": []
+  },
+  "scorer_versions": {
+    "ifeval": "google-research/google-research@e6890f85757dd84e27ca6df2dd30651dafad28e0 (vendored, tools/ifeval)",
+    "nltk": "3.9.2",
+    "langdetect": "1.0.9",
+    "absl-py": "2.3.1",
+    "immutabledict": "4.2.1",
+    "numpy_in_sandbox": "2.2.6"
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "run_id": "cpu-fixture-model-q4-k-m-quality",
+  "eval_config_version": "1.0",
+  "mode": "full",
+  "suites": {
+    "gsm8k": {
+      "n_items": 1,
+      "n_correct": 0,
+      "accuracy": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.793451,
+      "n_infra_errors": 0,
+      "n_extract_failed": 0,
+      "status": "ok"
+    },
+    "humanevalplus": {
+      "n_items": 1,
+      "n_correct": 1,
+      "accuracy": 1.0,
+      "ci95_low": 0.206549,
+      "ci95_high": 1.0,
+      "n_infra_errors": 0,
+      "n_timeouts": 0,
+      "n_base_passed": 1,
+      "base_accuracy": 1.0,
+      "status": "ok"
+    },
+    "ifeval": {
+      "n_items": 1,
+      "n_correct": 0,
+      "accuracy": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.793451,
+      "n_infra_errors": 0,
+      "n_extract_failed": 0,
+      "metric": "prompt_level_strict",
+      "n_prompt_loose": 0,
+      "prompt_loose_accuracy": 0.0,
+      "instruction_strict_accuracy": 0.5,
+      "instruction_loose_accuracy": 0.5,
+      "status": "ok"
+    },
+    "mbppplus": {
+      "n_items": 1,
+      "n_correct": 1,
+      "accuracy": 1.0,
+      "ci95_low": 0.206549,
+      "ci95_high": 1.0,
+      "n_infra_errors": 0,
+      "n_timeouts": 0,
+      "n_base_passed": 1,
+      "base_accuracy": 1.0,
+      "status": "ok"
+    },
+    "mmlu-pro": {
+      "n_items": 1,
+      "n_correct": 1,
+      "accuracy": 1.0,
+      "ci95_low": 0.206549,
+      "ci95_high": 1.0,
+      "n_infra_errors": 0,
+      "n_extract_failed": 0,
+      "status": "ok"
+    }
+  },
+  "coding_pass_rate": 1.0,
+  "coding_ci": [
+    0.34238,
+    1.0
+  ],
+  "coding_base_pass_rate": 1.0,
+  "text_mean": 0.333333,
+  "summary_mean": 0.666667,
+  "headline_status": "ok",
+  "kld": null,
+  "scorer": {
+    "commit": "dbc48ac926f5f05e48567ab4c8afa0d41cb91851",
+    "dirty": false,
+    "sandbox": "bwrap",
+    "sandbox_image": "bubblewrap 0.12.0",
+    "versions": {
+      "ifeval": "google-research/google-research@e6890f85757dd84e27ca6df2dd30651dafad28e0 (vendored, tools/ifeval)",
+      "nltk": "3.9.2",
+      "langdetect": "1.0.9",
+      "absl-py": "2.3.1",
+      "immutabledict": "4.2.1",
+      "numpy_in_sandbox": "2.5.5",
+      "python_scorer": "3.13.5"
+    }
+  }
+}

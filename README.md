@@ -1,8 +1,9 @@
 # TPS Bench raw logs
 
 This repository holds the **unedited raw output** behind every result published on
-[tpsbench.com](https://tpsbench.com): the `llama-bench` output, the machine's hardware and
-software details, and a manifest that fingerprints every file.
+[tpsbench.com](https://tpsbench.com): the `llama-bench` output, quality-eval logs
+(schema 1.1), the machine's hardware and software details, and a manifest that
+fingerprints every file.
 
 If a number on the TPS Bench website cannot be traced to a folder in this repository, treat it as
 an error and [tell us](mailto:privacy@tpsbench.com). Nothing is published on the site before its raw
@@ -35,12 +36,25 @@ runs/
       gpu-state-before.csv              temperature, clocks, power just before the run
       gpu-state-after.csv               the same just after (shows throttling, if any)
       download-error.txt                present when the GGUF download or checksum failed (expected vs actual)
+    <gpu>-<model>-<quant>-quality/      a quality-eval run (schema 1.1, run_type quality); same date folder
+      manifest.json                     identity, settings, quality block, SHA-256 of every other file
+      system-info.txt, gpu-state-*.csv  same hardware snapshots as a speed run
+      quality/
+        items-<suite>.jsonl             per-item prompts, model output, and scores (see withheld, below)
+        scores.json                     suite and headline scores (coding_pass_rate, text_mean, summary_mean, KLD)
+        kld.txt                         raw llama-perplexity KL-divergence output (Q4 vs Q8)
+        server.log                      llama-server log (no prompts or outputs at default verbosity)
+        sandbox.log                     code-execution log (withheld for Llama, with the items files)
+NOTICE.md                               third-party dataset licences for quality items and the scorer
 schema/
-  run-manifest.schema.json              JSON Schema for manifest.json
+  run-manifest.schema.json              JSON Schema for manifest.json (1.0 speed runs and 1.1 quality runs)
 scripts/
-  validate.py                           checks schema + SHA-256 of every run (also run in CI)
+  validate.py                           checks schema, SHA-256, and that withheld / Llama item files are absent
+  rescore.py                            re-scores public quality runs with eval_score.py --check (CI)
+  quality-pipeline/                     snapshot of the site-repo scorer, so CI needs no private checkout
 examples/
-  cpu-stories15m-q4-0-q4-0/             a real smoke test on a toy model, NOT a result; shows the layout
+  cpu-stories15m-q4-0-q4-0/             a real smoke test on a toy model, NOT a result; shows the speed layout
+  cpu-fixture-model-q4-k-m-quality/     a fixture quality run, NOT a result; used by the re-score CI job
 ```
 
 Failed runs are kept, including download and checksum failures: the folder still exists, with
@@ -49,6 +63,8 @@ Failed runs are kept, including download and checksum failures: the folder still
 ## Run manifest
 
 `manifest.json` follows [`schema/run-manifest.schema.json`](schema/run-manifest.schema.json).
+Schema **1.0** is a speed (`llama-bench`) run. Schema **1.1** also accepts `run_type: "quality"`
+runs, which add a `quality` block and files under `quality/`. Existing 1.0 manifests stay valid.
 Main fields:
 
 | Field | Meaning |
@@ -59,9 +75,11 @@ Main fields:
 | `gpu`, `cpu`, `os` | detected from the machine: GPU name, VRAM, driver, CUDA, compute capability, CPU, kernel |
 | `llama_cpp` | repository, 40-character commit, build flags, compiler |
 | `model` | Hugging Face repo and revision, file name, quant, size, SHA-256 of the GGUF |
-| `settings` | prompt length, generation length, GPU layers, repetitions |
-| `command` | the exact llama-bench command line |
-| `files` | every raw file in the folder with SHA-256 and size |
+| `run_type` | `speed` (default when absent) or `quality` (schema 1.1) |
+| `quality` | quality runs only: mode, sampling, per-suite status, KLD role, scorer block |
+| `settings` | speed: prompt length, generation length, GPU layers, repetitions. quality: `n_ctx`, `n_gpu_layers`, `n_parallel` |
+| `command` | the exact llama-bench (speed) or llama-server (quality) command line |
+| `files` | every raw file in the folder with SHA-256 and size; quality files use a `quality/` path. `withheld: true` means the bytes live only in `tpsbench-withheld` |
 
 To check a run yourself:
 
@@ -69,7 +87,17 @@ To check a run yourself:
 pip install jsonschema   # on Debian 13: sudo apt install python3-jsonschema  (PEP 668)
 python3 scripts/validate.py                         # this repo's runs/ and examples/
 python3 scripts/validate.py /path/to/a/run-folder   # or a runs/<date>/<run_id>/ tree
+# Re-score public quality results (needs the pinned datasets and NLTK punkt_tab):
+python3 scripts/quality-pipeline/tools/eval_datasets.py fetch --cache ~/tpsbench-datasets
+python3 scripts/rescore.py --cache ~/tpsbench-datasets --nltk-data ~/nltk_data
 ```
+
+`validate.py` also rejects any file marked `withheld` that is present in the tree, and any
+Llama per-item file (`quality/items-*.jsonl`, `quality/sandbox.log`) even if the flag was
+forgotten. Withheld files that are correctly absent are not treated as missing: the manifest
+still records their SHA-256 and size so a later release can be proven to be the same bytes.
+The withhold rule matches `eval.config.json` (`llama-3.1-8b-instruct`, and any slug starting
+with `llama`, until it appears in `release_approved_slugs`).
 
 ## Benchmark harness
 
@@ -153,6 +181,8 @@ Every failed run is kept. The manifest records `status: "error"` and a `failure_
 * `benchmark_failed`
 * `download_failed` (the GGUF could not be downloaded, or its size did not match)
 * `checksum_mismatch` (the SHA-256 did not match)
+* `eval_timeout` (quality runs: the session or per-config time box was reached)
+* `server_failed` (quality runs: llama-server failed to start or serve)
 
 Those last two also write a `download-error.txt` in the run folder with the expected and actual
 size and SHA-256.
@@ -172,13 +202,25 @@ The scripts that produce these folders and turn them into the website's results 
 in the TPS Bench site repository under `pipeline/` (`run_bench.sh`, `tools/normalise.py`).
 What those scripts do is described in [Benchmark harness](#benchmark-harness) above. The
 website's speeds are read directly from `llama-bench.json` in each folder, never typed in
-by hand. Only manifests with `run_kind: "benchmark"` are published; smoke tests and fixtures
-are not.
+by hand. Quality figures are re-derived from `quality/items-*.jsonl`, `quality/scores.json`
+and `quality/kld.txt`; CI in this repository re-runs `eval_score.py --check` on every
+public (non-withheld) quality run and fails if any number differs. Only manifests with
+`run_kind: "benchmark"` are published; smoke tests and fixtures are not.
 
 ## What is not in here
 
 No personal data. Hostnames are omitted and GPU serial numbers/UUIDs are redacted from the system
 info. Model files themselves are not stored; they are identified by repo, revision and SHA-256.
+Llama 3.1 per-item outputs and the matching `quality/sandbox.log` are not stored here; they are
+listed in the manifest as `withheld` and kept only in the private `tpsbench-withheld` repository
+until a licence sign-off. Aggregate Llama scores (`quality/scores.json`) are published.
+
+## Third-party content
+
+Quality item files include prompts and answers from HumanEval+, MBPP+, GSM8K, MMLU-Pro and
+IFEval. That text stays under each dataset's own licence. The Wikitext-2 corpus used for KLD
+is **not** redistributed (only the URL, SHA-256 and the resulting statistics are published).
+See [`NOTICE.md`](NOTICE.md) for the pinned revisions, attributions and model-output rules.
 
 ## Licence
 
@@ -186,7 +228,10 @@ The data in this repository is licensed under
 [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
 You may share and adapt it, including commercially, as long as you give credit to **TPS Bench
 (tpsbench.com)**. The full text is in [`LICENSE`](LICENSE). The scripts in `scripts/` are provided
-under the same licence for simplicity.
+under the same licence for simplicity, except the vendored IFEval checks
+(`scripts/quality-pipeline/tools/ifeval/`), which remain Apache-2.0 (see that folder's LICENSE).
+Third-party dataset text inside quality item files stays under the licences in [`NOTICE.md`](NOTICE.md).
 
-Models are the property of their respective authors and are covered by their own licences; we only
-publish speed measurements.
+Models are the property of their respective authors and are covered by their own licences. We
+publish speed measurements and, where the model licence allows, quality-eval item files; Llama
+3.1 per-item outputs are withheld as described above.
