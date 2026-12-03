@@ -58,9 +58,10 @@
         "download_failed",
         "checksum_mismatch",
         "eval_timeout",
-        "server_failed"
+        "server_failed",
+        "generation_failed"
       ],
-      "description": "Present only when status is error. download_failed: the GGUF could not be downloaded or its size did not match. checksum_mismatch: the SHA-256 did not match. eval_timeout / server_failed: quality runs only (time box reached, or llama-server failed to start or serve)."
+      "description": "Present only when status is error. download_failed: the GGUF could not be downloaded or its size did not match. checksum_mismatch: the SHA-256 did not match. eval_timeout / server_failed: quality runs only (time box reached, or llama-server failed to start or serve). generation_failed: eval_generate.py exited before finishing (partial items are kept)."
     },
     "exit_code": {
       "type": "integer"
@@ -349,7 +350,7 @@
           "withheld": {
             "type": "boolean",
             "default": false,
-            "description": "File is kept in the private tpsbench-withheld repo, not in this tree (design §7.6). Hash and size prove a later release is the same bytes."
+            "description": "File is kept in the private tpsbench-withheld repo, not in this tree (design \u00a77.6). Hash and size prove a later release is the same bytes."
           },
           "withheld_reason": {
             "type": "string"
@@ -363,7 +364,7 @@
         "quality"
       ],
       "default": "speed",
-      "description": "speed = llama-bench run (default when absent); quality = quality-eval run (design §7)."
+      "description": "speed = llama-bench run (default when absent); quality = quality-eval run (design \u00a77)."
     },
     "quality": {
       "type": "object",
@@ -391,7 +392,9 @@
             "server_failed",
             "sandbox_failed",
             "kld_failed",
-            "other"
+            "other",
+            "generation_failed",
+            "incomplete"
           ]
         },
         "mode": {

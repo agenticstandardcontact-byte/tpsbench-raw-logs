@@ -7,7 +7,7 @@ fails if any number differs from quality/scores.json. Runs whose items are
 withheld (Llama, design §7.6) are skipped: those are re-scored only in the
 private tpsbench-withheld repository, never from public files.
 
-The scorer is the snapshot under scripts/quality-pipeline/ (tpsbench@dbc48ac).
+The scorer is the snapshot under scripts/quality-pipeline/ (tpsbench@1d313f542de0922fc6ad3f3c289de227e62259aa).
 No repo secrets are used: datasets are fetched from public Hugging Face URLs.
 
     python3 scripts/rescore.py --cache DIR --nltk-data DIR

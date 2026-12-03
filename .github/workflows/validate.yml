@@ -13,6 +13,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install jsonschema
+      - run: python scripts/check_snapshot.py
       - run: python scripts/validate.py
       - run: python -m unittest discover -s tests -v
   rescore:

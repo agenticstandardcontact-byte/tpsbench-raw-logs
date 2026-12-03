@@ -6,13 +6,50 @@ the per-suite / headline aggregation that becomes quality/scores.json, and the l
 KLD log parser. normalise.py re-runs `aggregate()` on the per-item files and refuses to publish a run
 whose scores.json differs, so the site can only show numbers that re-derive from raw logs.
 """
-import math, re
+import json, math, os, re
 from decimal import Decimal, InvalidOperation
 
 Z95 = 1.959963984540054
 ROUND = 6  # every float in scores.json is rounded once, here
 CODING = ("humanevalplus", "mbppplus")
+
 TEXT = ("gsm8k", "mmlu-pro", "ifeval")
+PER_ITEM_NAME_RE = re.compile(r"(?i)^(items-.*\.jsonl|sandbox\.log)$")
+
+
+def slug_items_withheld(slug, pub):
+    """True if this model slug's per-item files must stay private (eval.config per_item_publication)."""
+    pub = pub or {}
+    if slug in (pub.get("release_approved_slugs") or []):
+        return False
+    if slug in (pub.get("withhold_model_slugs") or []):
+        return True
+    return any(slug.startswith(p) for p in (pub.get("withhold_slug_prefixes") or []) if p)
+
+
+def is_per_item_filename(name):
+    return bool(PER_ITEM_NAME_RE.match(os.path.basename(name)))
+
+
+def planned_item_ids(cfg, mode, limit=None, pipe=None):
+    """Pinned item-id list per suite for this mode (subset order, then canary N, then optional smoke-test limit)."""
+    pipe = pipe or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+    wanted = cfg["modes"][mode]["suites"]
+    out = {}
+    for s in cfg["suites"]:
+        if s["name"] not in wanted:
+            continue
+        path = os.path.join(pipe, s["subset_file"])
+        ids = json.load(open(path, encoding="utf-8"))["item_ids"]
+        n = wanted[s["name"]]
+        if n is not None:
+            ids = ids[:n]
+        if limit:
+            ids = ids[:int(limit)]
+        out[s["name"]] = ids
+    return out
+
+
 
 
 def r6(x):
@@ -94,13 +131,26 @@ def item_correct(suite, it):
     return bool(it.get("correct"))
 
 
-def suite_scores(suite, items, threshold=0.02):
+def missing_suite_scores(suite, expected_ids=None):
+    n = len(expected_ids or [])
+    s = {"n_items": n, "n_correct": 0, "accuracy": r6(0.0) if n else None,
+         "ci95_low": wilson(0, n)[0], "ci95_high": wilson(0, n)[1], "n_infra_errors": n if n else 0,
+         "status": "error", "failure_reason": "incomplete"}
+    if suite in CODING:
+        s.update(n_timeouts=0, n_base_passed=0, base_accuracy=r6(0.0) if n else None)
+    else:
+        s["n_extract_failed"] = 0
+    return s
+
+
+def suite_scores(suite, items, threshold=0.02, expected_ids=None):
     n = len(items)
     k = sum(1 for it in items if item_correct(suite, it))
     infra = sum(1 for it in items if it.get("status") != "ok")
     lo, hi = wilson(k, n)
     s = {"n_items": n, "n_correct": k, "accuracy": r6(k / n) if n else None,
-         "ci95_low": lo, "ci95_high": hi, "n_infra_errors": infra}
+         "ci95_low": lo, "ci95_high": hi, "n_infra_errors": infra,
+         "n_truncated": sum(1 for it in items if it.get("finish_reason") == "length")}
     if suite in CODING:
         s["n_timeouts"] = sum(1 for it in items if it.get("exec_status") == "timeout")
         kb = sum(1 for it in items if it.get("status") == "ok" and it.get("base_passed"))
@@ -117,7 +167,10 @@ def suite_scores(suite, items, threshold=0.02):
         s["instruction_strict_accuracy"] = r6(sum(sum(1 for x in (it.get("instruction_strict") or []) if x) for it in ok_items) / inst_total) if inst_total else None
         s["instruction_loose_accuracy"] = r6(sum(sum(1 for x in (it.get("instruction_loose") or []) if x) for it in ok_items) / inst_total) if inst_total else None
     timeboxed = any(it.get("error_reason") == "time_box_exceeded" for it in items)
-    if n == 0:
+    got_ids = [it.get("item_id") for it in items]
+    if expected_ids is not None and got_ids != list(expected_ids):
+        s["status"], s["failure_reason"] = "error", "incomplete"
+    elif n == 0:
         s["status"], s["failure_reason"] = "error", "no_items"
     elif timeboxed:
         s["status"], s["failure_reason"] = "error", "eval_timeout"
@@ -128,9 +181,18 @@ def suite_scores(suite, items, threshold=0.02):
     return s
 
 
-def aggregate(items_by_suite, mode="full", threshold=0.02, kld=None):
+def aggregate(items_by_suite, mode="full", threshold=0.02, kld=None, expected_by_suite=None):
     """Build the scores.json body (without scorer metadata) from per-item records."""
-    suites = {name: suite_scores(name, items, threshold) for name, items in sorted(items_by_suite.items())}
+    names = set(items_by_suite)
+    if expected_by_suite:
+        names |= set(expected_by_suite)
+    suites = {}
+    for name in sorted(names):
+        exp = None if expected_by_suite is None else expected_by_suite.get(name)
+        if expected_by_suite is not None and name not in items_by_suite:
+            suites[name] = missing_suite_scores(name, exp)
+        else:
+            suites[name] = suite_scores(name, items_by_suite.get(name) or [], threshold, expected_ids=exp)
     out = {"mode": mode, "suites": suites,
            "coding_pass_rate": None, "coding_ci": None, "coding_base_pass_rate": None,
            "text_mean": None, "summary_mean": None, "headline_status": "not_applicable"}

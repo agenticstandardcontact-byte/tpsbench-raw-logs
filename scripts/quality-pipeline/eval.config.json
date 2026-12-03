@@ -204,7 +204,7 @@
     "suite_infra_error_threshold": 0.02,
     "stderr_tail_bytes": 2048,
     "pythonhashseed": 0,
-    "item_wall_note": "Design §3.4 said 10 s per item; the canonical Mbpp/599 solution needs ~11 s on the box (90 inputs up to 1e8), and the vendored HF tests have no EvalPlus per-test limits, so the per-item cap is 30 s wall / 40 s CPU. Set cap (20 min) unchanged.",
+    "item_wall_note": "Design \u00a73.4 said 10 s per item; the canonical Mbpp/599 solution needs ~11 s on the box (90 inputs up to 1e8), and the vendored HF tests have no EvalPlus per-test limits, so the per-item cap is 30 s wall / 40 s CPU. Set cap (20 min) unchanged. Tech Lead accepted 30 s (canonical Mbpp/599 needs ~11 s; CPU limit stays 40 s).",
     "test_patches": {
       "HumanEval/32": {
         "from": "assert _poly(*candidate(*inp), inp) <= 0.0001",
@@ -240,7 +240,9 @@
       "--ulimit",
       "nofile=256",
       "--ulimit",
-      "fsize=10485760"
+      "fsize=10485760",
+      "--ulimit",
+      "cpu=40"
     ],
     "rlimits": {
       "as_bytes": 1073741824,
@@ -248,7 +250,8 @@
       "nofile": 256,
       "fsize_bytes": 10485760,
       "cpu_seconds": 40
-    }
+    },
+    "tmpfs_size_bytes": 67108864
   },
   "per_item_publication": {
     "withhold_model_slugs": [
@@ -268,5 +271,15 @@
     "absl-py": "2.3.1",
     "immutabledict": "4.2.1",
     "numpy_in_sandbox": "2.2.6"
+  },
+  "model_overrides": {
+    "qwen3.8-27b": {
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      },
+      "headline_policy": "withheld",
+      "headline_withheld_reason": "No headline quality score until a thinking policy and truncation counts are defined (Tech Lead, 3 Dec 2026).",
+      "note": "Thinking is currently forced off at generation (--chat-template-kwargs enable_thinking=false) and there is no Q8_0 (does not fit 24 GB), so KLD is skipped. Per-suite results may be recorded; no headline or overall quality score is published until the thinking policy and truncation counts are defined."
+    }
   }
 }

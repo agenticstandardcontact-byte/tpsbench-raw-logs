@@ -1,7 +1,7 @@
 # Quality scorer snapshot
 
 This tree is a copy of the quality-eval scorer from the TPS Bench site repository,
-commit `dbc48ac926f5f05e48567ab4c8afa0d41cb91851` (pull request tpsbench#76), so this
+commit `1d313f542de0922fc6ad3f3c289de227e62259aa` (pull request tpsbench#76), so this
 **public** repository can re-score published quality results without checking out a
 private repo or using any GitHub secret.
 
@@ -18,3 +18,5 @@ in `tools/ifeval/LICENSE`.
 
     python3 scripts/quality-pipeline/tools/eval_datasets.py fetch --cache DIR
     python3 scripts/rescore.py --cache DIR --nltk-data DIR
+
+`scripts/quality-pipeline/SNAPSHOT.json` records that commit and the SHA-256 of every snapshotted file (schema plus this tree). `scripts/check_snapshot.py` (run in CI) checks that the tree still matches the commit it names.

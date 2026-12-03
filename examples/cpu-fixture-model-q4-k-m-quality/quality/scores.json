@@ -11,7 +11,8 @@
       "ci95_high": 0.793451,
       "n_infra_errors": 0,
       "n_extract_failed": 0,
-      "status": "ok"
+      "status": "ok",
+      "n_truncated": 0
     },
     "humanevalplus": {
       "n_items": 1,
@@ -23,7 +24,8 @@
       "n_timeouts": 0,
       "n_base_passed": 1,
       "base_accuracy": 1.0,
-      "status": "ok"
+      "status": "ok",
+      "n_truncated": 0
     },
     "ifeval": {
       "n_items": 1,
@@ -38,7 +40,8 @@
       "prompt_loose_accuracy": 0.0,
       "instruction_strict_accuracy": 0.5,
       "instruction_loose_accuracy": 0.5,
-      "status": "ok"
+      "status": "ok",
+      "n_truncated": 0
     },
     "mbppplus": {
       "n_items": 1,
@@ -50,7 +53,8 @@
       "n_timeouts": 0,
       "n_base_passed": 1,
       "base_accuracy": 1.0,
-      "status": "ok"
+      "status": "ok",
+      "n_truncated": 0
     },
     "mmlu-pro": {
       "n_items": 1,
@@ -60,7 +64,8 @@
       "ci95_high": 1.0,
       "n_infra_errors": 0,
       "n_extract_failed": 0,
-      "status": "ok"
+      "status": "ok",
+      "n_truncated": 0
     }
   },
   "coding_pass_rate": 1.0,

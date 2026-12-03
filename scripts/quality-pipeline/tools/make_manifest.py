@@ -63,13 +63,13 @@ def list_files(run_dir, private_dir=None):
 def quality_status(gen_suites, kld_status, failure=None):
     """(quality.status, quality.failure_reason, top-level failure_reason or None)."""
     if failure:
-        top = failure if failure in ("server_failed", "eval_timeout") else None
+        top = failure if failure in ("server_failed", "eval_timeout", "generation_failed") else None
         return "error", failure, top
     errs = [s for s in gen_suites if s.get("status") != "ok"]
     if gen_suites and len(errs) == len(gen_suites):
         r = errs[0].get("failure_reason") or "other"
-        r = r if r in ("eval_timeout", "server_failed") else "other"
-        return "error", r, r if r in ("server_failed", "eval_timeout") else None
+        r = r if r in ("eval_timeout", "server_failed", "generation_failed") else "other"
+        return "error", r, r if r in ("server_failed", "eval_timeout", "generation_failed") else None
     if errs:
         r = errs[0].get("failure_reason") or "other"
         return "partial", r if r in ("eval_timeout", "server_failed") else "other", None
@@ -213,7 +213,7 @@ def build_quality(manifest, a, cfg):
         if gs.get("failure_reason"):
             e["failure_reason"] = gs["failure_reason"]
         suites.append(e)
-    failure = a.failure_reason if a.failure_reason in ("server_failed", "eval_timeout") else None
+    failure = a.failure_reason if a.failure_reason in ("server_failed", "eval_timeout", "generation_failed") else None
     if a.failure_reason and not failure:
         failure = "other"  # download_failed / checksum_mismatch: top-level reason says why
     st, fr, top = quality_status(suites, a.kld_status, failure)

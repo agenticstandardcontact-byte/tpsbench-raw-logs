@@ -92,17 +92,27 @@ def sandbox_kind(requested):
 
 
 def sandbox_cmd(kind, cfg, python):
+    """Return (argv, docker_container_name_or_None)."""
     if kind == "docker":
-        return ["docker", "run", "--rm", "-i", *cfg["sandbox"]["docker_flags"], "tpsbench-sandbox:1.0"]
+        name = "tpsbench-sb-" + secrets.token_hex(8)
+        flags = list(cfg["sandbox"]["docker_flags"])
+        if not any(flags[i] == "--ulimit" and str(flags[i + 1]).startswith("cpu=") for i in range(len(flags) - 1)):
+            flags += ["--ulimit", f"cpu={cfg['sandbox']['rlimits']['cpu_seconds']}"]
+        return (["docker", "run", "--rm", "-i", "--name", name, *flags, "tpsbench-sandbox:1.0"], name)
     rl = cfg["sandbox"]["rlimits"]
-    return ["bwrap", "--unshare-all", "--die-with-parent", "--new-session", "--clearenv",
-            "--setenv", "PYTHONHASHSEED", str(cfg["scoring"]["pythonhashseed"]), "--setenv", "PATH", "/usr/bin:/bin",
-            "--setenv", "HOME", "/tmp", "--setenv", "PYTHONDONTWRITEBYTECODE", "1",
-            "--ro-bind", "/usr", "/usr", "--symlink", "usr/lib", "/lib", "--symlink", "usr/lib64", "/lib64",
-            "--symlink", "usr/bin", "/bin", "--ro-bind", HARNESS, "/sandbox/harness.py",
-            "--tmpfs", "/tmp", "--proc", "/proc", "--dev", "/dev", "--chdir", "/tmp", "--",
-            "prlimit", f"--as={rl['as_bytes']}", f"--nofile={rl['nofile']}", f"--fsize={rl['fsize_bytes']}",
-            f"--cpu={rl['cpu_seconds']}", f"--nproc={rl['nproc']}", "--", python, "-I", "/sandbox/harness.py"]
+    tmp_bytes = int(cfg["sandbox"].get("tmpfs_size_bytes") or 64 * 1024 * 1024)
+    cmd = ["bwrap", "--unshare-all", "--die-with-parent", "--new-session", "--clearenv",
+           "--setenv", "PYTHONHASHSEED", str(cfg["scoring"]["pythonhashseed"]), "--setenv", "PATH", "/usr/bin:/bin",
+           "--setenv", "HOME", "/tmp", "--setenv", "PYTHONDONTWRITEBYTECODE", "1",
+           "--ro-bind", "/usr", "/usr", "--symlink", "usr/lib", "/lib", "--symlink", "usr/lib64", "/lib64",
+           "--symlink", "usr/bin", "/bin", "--ro-bind", HARNESS, "/sandbox/harness.py",
+           "--size", str(tmp_bytes), "--tmpfs", "/tmp",
+           "--proc", "/proc", "--dev", "/dev",
+           "--remount-ro", "/",
+           "--chdir", "/tmp", "--",
+           "prlimit", f"--as={rl['as_bytes']}", f"--nofile={rl['nofile']}", f"--fsize={rl['fsize_bytes']}",
+           f"--cpu={rl['cpu_seconds']}", f"--nproc={rl['nproc']}", "--", python, "-I", "/sandbox/harness.py"]
+    return (cmd, None)
 
 
 def _drain(stream, keep, buf):
@@ -116,7 +126,17 @@ def _drain(stream, keep, buf):
     buf.append(data)
 
 
-def run_sandboxed(cmd, payload, wall, tail_bytes):
+def _kill_sandbox(proc, container):
+    if container:
+        subprocess.run(["docker", "kill", container], capture_output=True)
+        subprocess.run(["docker", "rm", "-f", container], capture_output=True)
+    try:
+        os.killpg(proc.pid, 9)
+    except (ProcessLookupError, PermissionError, OSError):
+        pass
+
+
+def run_sandboxed(cmd, payload, wall, tail_bytes, container=None):
     nonce = "TPSBENCH-RESULT-" + secrets.token_hex(16) + ":"
     payload = dict(payload, nonce=nonce)
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
@@ -134,10 +154,7 @@ def run_sandboxed(cmd, payload, wall, tail_bytes):
         p.wait(timeout=wall)
     except subprocess.TimeoutExpired:
         timed_out = True
-        try:
-            os.killpg(p.pid, 9)
-        except ProcessLookupError:
-            pass
+        _kill_sandbox(p, container)
         p.wait()
     to.join(); te.join()
     stderr_tail = err[0].decode("utf-8", "replace")[-tail_bytes:] if err else ""
@@ -186,11 +203,22 @@ def ifeval_checker(nltk_data):
 
 
 # ---- scoring -----------------------------------------------------------------------------------
+def _mark_sandbox_infra(rec):
+    """A broken sandbox or a set-wide time cap is an infra error, not an ordinary wrong answer (QA S4)."""
+    err = (rec.get("error") or "") + " " + (rec.get("exec_stderr_tail") or "")
+    if rec.get("exec_status") == "timeout" and "set time limit reached" in err:
+        rec = dict(rec, status="error", error_reason="sandbox_failed")
+    elif rec.get("exec_status") == "runtime_error" and "no result from sandbox" in err:
+        rec = dict(rec, status="error", error_reason="sandbox_failed")
+    return rec
+
+
 class Scorer:
     def __init__(self, cfg, cache, nltk_data, sandbox, python, log):
         self.cfg, self.cache, self.log = cfg, cache, log
         self.sandbox = sandbox
-        self.cmd = sandbox_cmd(sandbox, cfg, python) if sandbox != "none" else None
+        cmd = sandbox_cmd(sandbox, cfg, python) if sandbox != "none" else (None, None)
+        self.cmd, self.container_name = cmd
         self.gold, self._ifeval, self.nltk_data = {}, None, nltk_data
         self.numpy_seen = set()
 
@@ -246,7 +274,8 @@ class Scorer:
             return dict(base, exec_status="no_code", exec_stderr_tail="")
         if time.time() >= set_deadline:
             return dict(base, exec_status="timeout", exec_stderr_tail="set time limit reached before this item ran")
-        res, tail = run_sandboxed(self.cmd, payload, self.cfg["scoring"]["item_wall_seconds"], self.cfg["scoring"]["stderr_tail_bytes"])
+        res, tail = run_sandboxed(self.cmd, payload, self.cfg["scoring"]["item_wall_seconds"],
+                                 self.cfg["scoring"]["stderr_tail_bytes"], self.container_name)
         if res.get("numpy"):
             self.numpy_seen.add(res["numpy"])
         self.log.write(f"=== {rec['item_id']}: {res.get('exec_status')} passed={res.get('passed')} "
@@ -268,9 +297,14 @@ class Scorer:
                 extra = {"passed": False, "base_passed": False, "exec_status": None} if name in qs.CODING else {"correct": False}
                 out.append(dict(gen, **extra))
                 continue
+            if rec["item_id"] not in rows:
+                extra = {"passed": False, "base_passed": False, "exec_status": None} if name in qs.CODING else {"correct": False}
+                out.append(dict(gen, status="error", error_reason="unknown_item", **extra))
+                continue
             row = rows[rec["item_id"]]
             if name in qs.CODING:
-                out.append(dict(gen, **self.score_code(name, rec, row, set_deadline)))
+                scored = dict(gen, **self.score_code(name, rec, row, set_deadline))
+                out.append(_mark_sandbox_infra(scored))
             else:
                 out.append(dict(gen, **self.score_text(name, rec, row)))
         return out
@@ -301,6 +335,24 @@ def comparable(scores):
                                        "text_mean", "summary_mean", "headline_status", "kld")}
 
 
+def write_attestation(path, manifest, scores_path, items_root):
+    """A QA-only sidecar: run hashes. normalise.py trusts this file, not scores.json verified_by."""
+    files = {}
+    qdir = os.path.join(items_root, "quality")
+    if os.path.isdir(qdir):
+        for name in sorted(os.listdir(qdir)):
+            p = os.path.join(qdir, name)
+            if os.path.isfile(p):
+                files["quality/" + name] = mm.sha256_file(p)
+    body = {"run_id": manifest["run_id"], "scores_sha256": mm.sha256_file(scores_path),
+            "files": files, "date": time.strftime("%Y-%m-%d", time.gmtime())}
+    os.makedirs(os.path.dirname(os.path.abspath(path)) or ".", exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(body, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+    print(f"wrote attestation {path}")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--run-dir", required=True)
@@ -310,9 +362,13 @@ def main():
     ap.add_argument("--nltk-data", help="folder holding tokenizers/punkt_tab")
     ap.add_argument("--sandbox", default="auto", choices=["auto", "docker", "bwrap"])
     ap.add_argument("--sandbox-python", default="/usr/bin/python3", help="python inside the bwrap sandbox")
-    ap.add_argument("--verified-by", default="dev", help="recorded in private_verification (QA uses 'qa')")
+    ap.add_argument("--verified-by", default="dev", help="recorded in private_verification (cannot be 'qa')")
     ap.add_argument("--check", action="store_true", help="re-score in memory and compare with scores.json")
+    ap.add_argument("--write-attestation", help="write a QA attestation JSON (hashes only; used by normalise --qa-attestation)")
     a = ap.parse_args()
+    if (a.verified_by or "").strip().lower() == "qa":
+        sys.exit("eval_score: --verified-by qa is reserved; QA sign-off is a separate attestation file "
+                 "(--write-attestation), never a self-declared string in scores.json")
 
     cfg = json.load(open(a.config, encoding="utf-8"))
     mpath = os.path.join(a.run_dir, "manifest.json")
@@ -342,10 +398,14 @@ def main():
         scored[name] = scorer.score_file(name, recs)
     tmp_log.close()
 
+    expected = qs.planned_item_ids(cfg, q["mode"], q.get("item_limit"), PIPE)
+    for name in expected:
+        if name not in scored:
+            scored[name] = []  # missing suite: aggregate marks it incomplete
     kld_txt = os.path.join(a.run_dir, "quality", "kld.txt")
     kld = qs.parse_kld(open(kld_txt, encoding="utf-8", errors="replace").read(), q.get("kld_role", "compare")) \
         if os.path.isfile(kld_txt) and q.get("kld_role") in ("reference", "compare") else None
-    body = qs.aggregate(scored, q["mode"], cfg["scoring"]["suite_infra_error_threshold"], kld)
+    body = qs.aggregate(scored, q["mode"], cfg["scoring"]["suite_infra_error_threshold"], kld, expected)
 
     spath = os.path.join(a.run_dir, "quality", "scores.json")
     if a.check:
@@ -355,6 +415,9 @@ def main():
             print(json.dumps({"committed": comparable(old), "rescored": comparable(body)}, indent=1))
             sys.exit("eval_score --check: scores differ from the committed scores.json")
         print("eval_score --check: scores re-derive exactly")
+        if a.write_attestation:
+            write_attestation(a.write_attestation, manifest, os.path.join(a.run_dir, "quality", "scores.json"),
+                              items_root)
         return
 
     for name, recs in scored.items():
@@ -366,10 +429,12 @@ def main():
     versions["python_scorer"] = platform.python_version()
     if scorer.numpy_seen:
         versions["numpy_in_sandbox"] = ",".join(sorted(scorer.numpy_seen))
+    patches = sorted((cfg.get("scoring") or {}).get("test_patches") or {})
     scorer_block = {"commit": commit, "dirty": dirty, "sandbox": kind,
                     "sandbox_image": cfg["sandbox"]["docker_image"] if kind == "docker" else
                     subprocess.run(["bwrap", "--version"], capture_output=True, text=True).stdout.strip(),
-                    "versions": versions}
+                    "versions": versions,
+                    "test_patches": patches}
     scores = {"run_id": manifest["run_id"], "eval_config_version": cfg["eval_config_version"], **body, "scorer": scorer_block}
     if withheld:
         scores["private_verification"] = {
