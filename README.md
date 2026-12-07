@@ -59,9 +59,14 @@ Main fields:
 | `gpu`, `cpu`, `os` | detected from the machine: GPU name, VRAM, driver, CUDA, compute capability, CPU, kernel |
 | `llama_cpp` | repository, 40-character commit, build flags, compiler |
 | `model` | Hugging Face repo and revision, file name, quant, size, SHA-256 of the GGUF |
-| `settings` | prompt length, generation length, GPU layers, repetitions |
+| `settings` | speed runs: prompt length, generation length, GPU layers, repetitions; quality runs: context, GPU layers, parallel slots |
 | `command` | the exact llama-bench command line |
 | `files` | every raw file in the folder with SHA-256 and size |
+
+Schema 1.1 adds quality-evaluation runs: `run_type: "quality"`, a `quality` block with the
+eval config and prompt-pack hashes, the eval file roles (`eval-scores`, `kld-output`,
+`eval-items`, `eval-server-log`, `eval-sandbox-log`) and files in subdirectories such as
+`quality/scores.json`. Speed runs stay at 1.0, which remains valid.
 
 To check a run yourself:
 

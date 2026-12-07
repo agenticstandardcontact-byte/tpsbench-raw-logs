@@ -7,7 +7,8 @@
     python3 scripts/validate.py path/to/runs     # a runs/<date>/<run_id>/ tree
 
 Checks: the manifest matches the schema, run_id equals the folder name, every listed
-file exists with the recorded SHA-256 and size, and no unlisted files are present.
+file exists with the recorded SHA-256 and size, and no unlisted files are present
+(including in subdirectories, which quality runs use, e.g. quality/scores.json).
 When run with no arguments, folders under this repository's runs/ must have
 run_kind "benchmark". Explicit paths are checked for schema and SHA-256 only
 (so a local smoke-test under an output runs/ directory is allowed). Exits non-zero
@@ -57,7 +58,12 @@ def check_run(run_dir, expect_layout):
             problems.append(f"{run_dir}: listed file missing: {f['name']}")
         elif os.path.getsize(p) != f["bytes"] or sha256_file(p) != f["sha256"]:
             problems.append(f"{run_dir}: {f['name']} does not match its recorded SHA-256/size")
-    extra = set(os.listdir(run_dir)) - listed - {"manifest.json"}
+    present = set()
+    for dirpath, _dirname, filenames in os.walk(run_dir):
+        for name in filenames:
+            rel = os.path.relpath(os.path.join(dirpath, name), run_dir)
+            present.add(rel.replace(os.sep, "/"))
+    extra = present - listed - {"manifest.json"}
     if extra:
         problems.append(f"{run_dir}: unlisted files: {sorted(extra)}")
     if expect_layout and m["run_kind"] != "benchmark":
