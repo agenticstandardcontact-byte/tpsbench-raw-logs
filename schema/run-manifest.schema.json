@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/agenticstandardcontact-byte/tpsbench-raw-logs/blob/main/schema/run-manifest.schema.json",
   "title": "TPS Bench run manifest",
-  "description": "Describes one llama-bench run (one GPU, one model file, one quantisation) and points at the unedited raw files that back it. Every published TPS Bench figure must be traceable to a manifest like this.",
+  "description": "Describes one run (one GPU, one model file, one quantisation: llama-bench for speed, llama-server for quality evaluation) and points at the unedited raw files that back it. Every published TPS Bench figure must be traceable to a manifest like this.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -10,7 +10,10 @@
     "gpu", "cpu", "os", "llama_cpp", "model", "settings", "command", "files"
   ],
   "properties": {
-    "schema_version": { "const": "1.0" },
+    "schema_version": {
+      "enum": ["1.0", "1.1"],
+      "description": "1.0 = speed runs (llama-bench). 1.1 adds quality-evaluation provenance: run_type, the quality block, the eval-* file roles and llama-server settings."
+    },
     "run_id": {
       "type": "string",
       "pattern": "^[a-z0-9][a-z0-9._-]*$",
@@ -97,18 +100,57 @@
     },
     "settings": {
       "type": "object",
-      "additionalProperties": false,
-      "required": ["n_prompt", "n_gen", "n_gpu_layers", "repetitions"],
-      "properties": {
-        "n_prompt": { "type": "integer", "minimum": 1 },
-        "n_gen": { "type": "integer", "minimum": 1 },
-        "n_gpu_layers": { "type": "integer", "minimum": 0 },
-        "repetitions": { "type": "integer", "minimum": 1 },
-        "extra_args": { "type": "array", "items": { "type": "string" } }
-      }
+      "description": "llama-bench settings on a 1.0 speed run; llama-server settings on a 1.1 quality run. The shape is enforced by schema_version in allOf below."
     },
     "command": { "type": "string", "description": "The exact llama-bench command line that was run." },
     "notes": { "type": "string" },
+    "run_type": {
+      "enum": ["speed", "quality"],
+      "description": "What the run measured. Absent on 1.0 speed runs, which predate the field."
+    },
+    "quality": {
+      "type": "object",
+      "description": "Quality-evaluation provenance. The eval pipeline owns this block and adds fields as eval.config versions change, so unknown properties are allowed; the core provenance keys below are required.",
+      "additionalProperties": true,
+      "required": ["status", "mode", "eval_config_version", "eval_config_sha256", "prompt_pack_sha256", "suites"],
+      "properties": {
+        "status": { "type": "string" },
+        "mode": { "type": "string" },
+        "eval_config_version": { "type": "string" },
+        "eval_config_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "prompt_pack_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "chat_template_sha256": { "type": ["string", "null"] },
+        "server_command": { "type": "string" },
+        "perplexity_command": { "type": "string" },
+        "sampling": { "type": "object" },
+        "reference_run_id": { "type": ["string", "null"] },
+        "kld_role": { "type": ["string", "null"] },
+        "kld_status": { "type": "string" },
+        "kld_base_sha256": { "type": ["string", "null"] },
+        "kld_corpus": { "type": "object" },
+        "kld_reason": { "type": "string" },
+        "suites": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "n_items", "status"],
+            "properties": {
+              "name": { "type": "string" },
+              "n_items": { "type": "integer", "minimum": 0 },
+              "status": { "type": "string" },
+              "dataset": { "type": "string" },
+              "revision": { "type": ["string", "null"] },
+              "data_sha256": { "type": ["string", "null"] },
+              "subset_sha256": { "type": ["string", "null"] },
+              "duration_seconds": { "type": "number" },
+              "gen_tokens": { "type": "integer" }
+            },
+            "additionalProperties": true
+          }
+        },
+        "scorer": { "type": "object" }
+      }
+    },
     "files": {
       "type": "array",
       "minItems": 1,
@@ -119,7 +161,7 @@
         "required": ["name", "sha256", "bytes"],
         "properties": {
           "name": { "type": "string" },
-          "role": { "enum": ["benchmark-output", "benchmark-stderr", "system-info", "gpu-state", "other"] },
+          "role": { "enum": ["benchmark-output", "benchmark-stderr", "system-info", "gpu-state", "other", "eval-scores", "kld-output", "eval-server-log", "eval-sandbox-log", "eval-items"] },
           "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
           "bytes": { "type": "integer", "minimum": 0 }
         }
@@ -130,6 +172,46 @@
     {
       "if": { "properties": { "status": { "const": "error" } }, "required": ["status"] },
       "then": { "required": ["failure_reason"] }
+    },
+    {
+      "if": { "properties": { "schema_version": { "const": "1.0" } }, "required": ["schema_version"] },
+      "then": {
+        "properties": {
+          "settings": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["n_prompt", "n_gen", "n_gpu_layers", "repetitions"],
+            "properties": {
+              "n_prompt": { "type": "integer", "minimum": 1 },
+              "n_gen": { "type": "integer", "minimum": 1 },
+              "n_gpu_layers": { "type": "integer", "minimum": 0 },
+              "repetitions": { "type": "integer", "minimum": 1 },
+              "extra_args": { "type": "array", "items": { "type": "string" } }
+            }
+          },
+          "run_type": false,
+          "quality": false
+        }
+      }
+    },
+    {
+      "if": { "properties": { "schema_version": { "const": "1.1" } }, "required": ["schema_version"] },
+      "then": {
+        "required": ["run_type", "quality"],
+        "properties": {
+          "settings": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["n_ctx", "n_gpu_layers", "n_parallel"],
+            "properties": {
+              "n_ctx": { "type": "integer", "minimum": 1 },
+              "n_gpu_layers": { "type": "integer", "minimum": 0 },
+              "n_parallel": { "type": "integer", "minimum": 1 },
+              "extra_args": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        }
+      }
     }
   ]
 }

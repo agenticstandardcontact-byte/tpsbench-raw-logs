@@ -35,12 +35,14 @@ runs/
       gpu-state-before.csv              temperature, clocks, power just before the run
       gpu-state-after.csv               the same just after (shows throttling, if any)
       download-error.txt                present when the GGUF download or checksum failed (expected vs actual)
+      README.md                         optional note for the run; listed in the manifest
 schema/
   run-manifest.schema.json              JSON Schema for manifest.json
 scripts/
   validate.py                           checks schema + SHA-256 of every run (also run in CI)
 examples/
   cpu-stories15m-q4-0-q4-0/             a real smoke test on a toy model, NOT a result; shows the layout
+  quality-1.1-fixture/                  synthetic files that exercise the schema's 1.1 quality branch
 ```
 
 Failed runs are kept, including download and checksum failures: the folder still exists, with
@@ -59,9 +61,16 @@ Main fields:
 | `gpu`, `cpu`, `os` | detected from the machine: GPU name, VRAM, driver, CUDA, compute capability, CPU, kernel |
 | `llama_cpp` | repository, 40-character commit, build flags, compiler |
 | `model` | Hugging Face repo and revision, file name, quant, size, SHA-256 of the GGUF |
-| `settings` | prompt length, generation length, GPU layers, repetitions |
+| `settings` | speed runs: prompt length, generation length, GPU layers, repetitions; quality runs: context, GPU layers, parallel slots |
 | `command` | the exact llama-bench command line |
 | `files` | every raw file in the folder with SHA-256 and size |
+
+Schema 1.1 adds quality-evaluation runs: `run_type: "quality"`, a `quality` block with the
+eval config and prompt-pack hashes, the eval file roles (`eval-scores`, `kld-output`,
+`eval-items`, `eval-server-log`, `eval-sandbox-log`) and llama-server `settings` (`n_ctx`,
+`n_parallel`). Speed runs stay at 1.0, which remains valid. When per-item answers are withheld,
+a quality run is published in reduced form: `scores.json` and `kld.txt` sit beside the other
+files, and the run's own `README.md` names every withheld file with its size and SHA-256.
 
 To check a run yourself:
 
