@@ -35,6 +35,15 @@ def sha256_file(path):
     return h.hexdigest()
 
 
+def sha256_file_as_lf(path):
+    """SHA-256 of the file with CRLF collapsed to LF, i.e. what a non-converting checkout holds."""
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk.replace(b"\r\n", b"\n"))
+    return h.hexdigest()
+
+
 def check_run(run_dir, expect_layout):
     problems = []
     mpath = os.path.join(run_dir, "manifest.json")
@@ -56,7 +65,11 @@ def check_run(run_dir, expect_layout):
         if not os.path.isfile(p):
             problems.append(f"{run_dir}: listed file missing: {f['name']}")
         elif os.path.getsize(p) != f["bytes"] or sha256_file(p) != f["sha256"]:
-            problems.append(f"{run_dir}: {f['name']} does not match its recorded SHA-256/size")
+            msg = f"{run_dir}: {f['name']} does not match its recorded SHA-256/size"
+            if sha256_file_as_lf(p) == f["sha256"]:
+                msg += (" (the working tree has CRLF line endings: this is a converting checkout, "
+                        "not edited data; re-clone, as the README notes)")
+            problems.append(msg)
     extra = set(os.listdir(run_dir)) - listed - {"manifest.json"}
     if extra:
         problems.append(f"{run_dir}: unlisted files: {sorted(extra)}")
