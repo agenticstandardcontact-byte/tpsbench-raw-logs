@@ -1,0 +1,1 @@
+fixture: no KLD measurement; this file exists to test role kld-output
