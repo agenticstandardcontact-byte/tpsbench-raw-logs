@@ -106,7 +106,7 @@
     "notes": { "type": "string" },
     "run_type": {
       "enum": ["speed", "quality"],
-      "description": "What the run measured. Absent on 1.0 speed runs, which predate the field."
+      "description": "What the run measured. Absent on 1.0 speed runs, which predate the field, and fixed at \"quality\" on 1.1 runs, which carry a quality block by definition: a speed run that needs 1.1 fields would have to arrive as a new schema_version."
     },
     "quality": {
       "type": "object",
@@ -199,6 +199,10 @@
       "then": {
         "required": ["run_type", "quality"],
         "properties": {
+          "run_type": {
+            "const": "quality",
+            "description": "A 1.1 run is a quality run: the label and the content cannot disagree. Pinned here, not only in run_type's enum."
+          },
           "settings": {
             "type": "object",
             "additionalProperties": false,

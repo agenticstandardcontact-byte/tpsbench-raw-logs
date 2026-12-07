@@ -65,7 +65,7 @@ Main fields:
 | `command` | the exact llama-bench command line |
 | `files` | every raw file in the folder with SHA-256 and size |
 
-Schema 1.1 adds quality-evaluation runs: `run_type: "quality"`, a `quality` block with the
+Schema 1.1 adds quality-evaluation runs: `run_type` fixed at `"quality"`, a `quality` block with the
 eval config and prompt-pack hashes, the eval file roles (`eval-scores`, `kld-output`,
 `eval-items`, `eval-server-log`, `eval-sandbox-log`) and llama-server `settings` (`n_ctx`,
 `n_parallel`). Speed runs stay at 1.0, which remains valid. When per-item answers are withheld,
