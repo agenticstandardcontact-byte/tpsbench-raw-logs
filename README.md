@@ -80,6 +80,13 @@ python3 scripts/validate.py                         # this repo's runs/ and exam
 python3 scripts/validate.py /path/to/a/run-folder   # or a runs/<date>/<run_id>/ tree
 ```
 
+The values those commands check are SHA-256 hashes of the files **exactly as committed**.
+This repository's [`.gitattributes`](.gitattributes) sets `* -text`, so no clone rewrites line
+endings and the result is the same on Linux, macOS and Windows. A clone made before that file
+existed may still hold CRLF files, because git converted them when it checked them out: delete
+it and clone again (`git checkout` will not rewrite files git already considers unchanged). On
+Windows, add `-c core.longpaths=true` to the clone if the checkout path is long.
+
 ## Benchmark harness
 
 This section is the public description of how every published run is produced, so the

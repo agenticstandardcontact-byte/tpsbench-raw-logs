@@ -1,0 +1,10 @@
+# Byte-exact checkouts, on every platform.
+#
+# The SHA-256 values in each manifest.json (checked by scripts/validate.py and in CI) are
+# over the committed blobs. Git's default core.autocrlf=true on Windows rewrites LF to CRLF
+# in the working tree at checkout, so every text file stops hashing to its recorded value
+# and validate.py reports published data as tampered with. Unsetting the text attribute for
+# every path disables that conversion: what git checks out is the bytes that were committed.
+#
+# raw-logs#9.
+* -text
