@@ -139,10 +139,12 @@ more than one GPU is visible, the harness logs a warning and still benchmarks de
 ### Models and quantisations
 
 Panel version 1.0 (`bench.config.json`) has eight model/quant configurations: four models, each
-at Q4_K_M and Q8_0. The 2 December 2026 RTX 3090 session also ran Qwen3.8-27B at Q4_K_M only, from
-the next panel definition (`bench.config.next.json`, 1.1-next), with the same llama.cpp build and
-settings. Its Q8_0 file (29.1 GB) does not fit in 24 GB. Files are downloaded from a pinned
-Hugging Face revision and checked against the published SHA-256 and file size before the run.
+at Q4_K_M and Q8_0. Three further configurations come from the next panel definition
+(`bench.config.next.json`, config version 1.1-next), marked below: Qwen3.8-27B at Q4_K_M only,
+run in the 2 December 2026 RTX 3090 session (its Q8_0 file is 29.1 GB and does not fit in 24 GB),
+and Gemma 4 12B IT at Q4_K_M and Q8_0, run on 10 December 2026 on the RTX 4090 and the RTX 3090.
+Files are downloaded from a pinned Hugging Face revision and checked against the published
+SHA-256 and file size before the run.
 
 | Model | Slug | Quant | File | Hugging Face repo | Revision | Size (bytes) | SHA-256 |
 | --- | --- | --- | --- | --- | --- | ---: | --- |
@@ -155,6 +157,8 @@ Hugging Face revision and checked against the published SHA-256 and file size be
 | Mistral 7B Instruct v0.3 | `mistral-7b-instruct-v0.3` | Q4_K_M | `Mistral-7B-Instruct-v0.3-Q4_K_M.gguf` | `bartowski/Mistral-7B-Instruct-v0.3-GGUF` | `61fd4167fff3ab01ee1cfe0da183fa27a944db48` | 4372812000 | `1270d22c0fbb3d092fb725d4d96c457b7b687a5f5a715abe1e818da303e562b6` |
 | Mistral 7B Instruct v0.3 | `mistral-7b-instruct-v0.3` | Q8_0 | `Mistral-7B-Instruct-v0.3-Q8_0.gguf` | `bartowski/Mistral-7B-Instruct-v0.3-GGUF` | `61fd4167fff3ab01ee1cfe0da183fa27a944db48` | 7702565088 | `404857e776114baada71a08ebd3bba79d721ec7fca99705e7e7b892ae8bc583f` |
 | Qwen3.8-27B (1.1-next only) | `qwen3.8-27b` | Q4_K_M | `Qwen3.8-27B-Q4_K_M.gguf` | `bartowski/Qwen3.8-27B-GGUF` | `87410e7b9a5c21e6ca70c0c9cc5237de909fe621` | 17442399968 | `880a52af8317974f7b4b064a6bc29ff49e188b91aa218e08eea3078b6b1cc673` |
+| Gemma 4 12B IT (1.1-next only) | `gemma-4-12b-it` | Q4_K_M | `gemma-4-12b-it-Q4_K_M.gguf` | `unsloth/gemma-4-12b-it-GGUF` | `fc034cfff751157913579611efad8462ac1be606` | 7121861440 | `0a270ec9fe6b34f4a0d33992b6135117b484ebc4766ab76b51d4ae8c457e4c42` |
+| Gemma 4 12B IT (1.1-next only) | `gemma-4-12b-it` | Q8_0 | `gemma-4-12b-it-Q8_0.gguf` | `unsloth/gemma-4-12b-it-GGUF` | `fc034cfff751157913579611efad8462ac1be606` | 12669647680 | `f20e7ff1be28c283eeeb18fc895733791c56a5851d5cd3fe9691b7f7d12afa72` |
 
 Changing that config changes what is measured. The site repository bumps `config_version`
 and updates the methodology page when it does.
