@@ -95,7 +95,22 @@
         "filename": { "type": "string" },
         "quant": { "type": "string" },
         "size_bytes": { "type": "integer", "minimum": 1 },
-        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "files": {
+          "type": "array",
+          "description": "Multi-part GGUF: every part in load order, part 1 first. Unsloth's Qwen4 quants are two files, for example. filename and sha256 above identify part 1 (the file the engine is given) and size_bytes is the total of all parts. Absent for a single-file model.",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["filename", "size_bytes", "sha256"],
+            "properties": {
+              "filename": { "type": "string" },
+              "size_bytes": { "type": "integer", "minimum": 1 },
+              "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+            }
+          }
+        }
       }
     },
     "settings": {

@@ -59,6 +59,15 @@ def check_run(run_dir, expect_layout):
         return problems
     if m["run_id"] != os.path.basename(run_dir):
         problems.append(f"{run_dir}: run_id '{m['run_id']}' does not match folder name")
+    parts = m["model"].get("files")
+    if parts:
+        total = sum(p["size_bytes"] for p in parts)
+        if total != m["model"]["size_bytes"]:
+            problems.append(f"{run_dir}: model.files add up to {total} bytes but model.size_bytes is {m['model']['size_bytes']}")
+        if len({p["filename"] for p in parts}) != len(parts):
+            problems.append(f"{run_dir}: model.files lists a part twice")
+        if parts[0]["filename"] != m["model"]["filename"] or parts[0]["sha256"] != m["model"]["sha256"]:
+            problems.append(f"{run_dir}: model.filename/sha256 must name part 1 (files[0] is {parts[0]['filename']})")
     listed = {f["name"] for f in m["files"]}
     for f in m["files"]:
         p = os.path.join(run_dir, f["name"])
