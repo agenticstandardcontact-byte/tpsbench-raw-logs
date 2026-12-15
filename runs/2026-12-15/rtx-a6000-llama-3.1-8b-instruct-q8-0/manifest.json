@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0",
+  "run_id": "rtx-a6000-llama-3.1-8b-instruct-q8-0",
+  "run_kind": "benchmark",
+  "status": "ok",
+  "exit_code": 0,
+  "timestamp_utc": "2026-12-15T10:51:47Z",
+  "duration_seconds": 13.138,
+  "provider": "runpod",
+  "gpu": {
+    "name": "NVIDIA RTX A6000",
+    "slug": "rtx-a6000",
+    "vram_mib": 46068,
+    "driver_version": "595.112.07",
+    "cuda_version": "13.2",
+    "compute_capability": "8.6",
+    "count_on_host": 1,
+    "power_limit_w": 300.0,
+    "backend": "CUDA"
+  },
+  "cpu": {
+    "model": "Intel(R) Xeon(R) Gold 6342 CPU @ 2.80GHz",
+    "threads": 96,
+    "ram_mib": 515600
+  },
+  "os": {
+    "pretty_name": "Ubuntu 24.04.5 LTS",
+    "kernel": "6.8.0-149-generic",
+    "container": null
+  },
+  "llama_cpp": {
+    "repo": "https://github.com/ggml-org/llama.cpp",
+    "commit": "918fe468dbaae80bcdaf975c1b368023f2578ead",
+    "tag": "b12843",
+    "build_flags": [
+      "-DCMAKE_BUILD_TYPE=Release",
+      "-DLLAMA_CURL=OFF",
+      "-DLLAMA_OPENSSL=OFF",
+      "-DGGML_CUDA=ON",
+      "-DCMAKE_CUDA_ARCHITECTURES=86"
+    ],
+    "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+  },
+  "model": {
+    "slug": "llama-3.1-8b-instruct",
+    "display_name": "Llama 3.1 8B Instruct",
+    "hf_repo": "bartowski/Meta-Llama-3.1-8B-Instruct-GGUF",
+    "hf_revision": "bf5b95e96dac0462e2a09145ec66cae9a3f12067",
+    "filename": "Meta-Llama-3.1-8B-Instruct-Q8_0.gguf",
+    "quant": "Q8_0",
+    "size_bytes": 8540775840,
+    "sha256": "9da71c45c90a821809821244d4971e5e5dfad7eb091f0b8ff0546392393b6283"
+  },
+  "settings": {
+    "n_prompt": 512,
+    "n_gen": 128,
+    "n_gpu_layers": 99,
+    "repetitions": 5,
+    "extra_args": []
+  },
+  "command": "llama-bench -m Meta-Llama-3.1-8B-Instruct-Q8_0.gguf -p 512 -n 128 -ngl 99 -r 5 -o json",
+  "files": [
+    {
+      "name": "gpu-state-after.csv",
+      "role": "gpu-state",
+      "sha256": "c432b439d0ca3da6511de519da746f6c7b05bc59a0f7af716ee8dd3178d788ee",
+      "bytes": 394
+    },
+    {
+      "name": "gpu-state-before.csv",
+      "role": "gpu-state",
+      "sha256": "13836cd6239f203a64d9ca3b9cd7be801d85607067bb841cf76cec19b17e4d28",
+      "bytes": 389
+    },
+    {
+      "name": "llama-bench.json",
+      "role": "benchmark-output",
+      "sha256": "158ca2962e02be65360de431e62476dde12d93dfc0d352b64d5e180ccfb2dfa9",
+      "bytes": 2612
+    },
+    {
+      "name": "llama-bench.stderr.txt",
+      "role": "benchmark-stderr",
+      "sha256": "0f30711f9916959c29f2c44cbc0a756f36c38642d77a97f93e7dcdcfc4e4464e",
+      "bytes": 142
+    },
+    {
+      "name": "system-info.txt",
+      "role": "system-info",
+      "sha256": "e514019fafee88663ed00ac9e6515da8e0ef491a14c1e531038b9a2b0295668c",
+      "bytes": 21056
+    }
+  ]
+}
