@@ -201,7 +201,8 @@
               "n_gen": { "type": "integer", "minimum": 1 },
               "n_gpu_layers": { "type": "integer", "minimum": 0 },
               "repetitions": { "type": "integer", "minimum": 1 },
-              "extra_args": { "type": "array", "items": { "type": "string" } }
+              "extra_args": { "type": "array", "items": { "type": "string" } },
+              "n_threads": { "type": "integer", "minimum": 1, "description": "threads llama-bench actually ran with, read from llama-bench.json (TB-181); absent when no llama-bench JSON was produced, or when its entries ran with more than one count" }
             }
           },
           "run_type": false,
