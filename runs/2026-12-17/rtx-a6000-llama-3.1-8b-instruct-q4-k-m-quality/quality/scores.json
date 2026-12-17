@@ -1,0 +1,125 @@
+{
+  "run_id": "rtx-a6000-llama-3.1-8b-instruct-q4-k-m-quality",
+  "eval_config_version": "1.0",
+  "mode": "full",
+  "suites": {
+    "gsm8k": {
+      "n_items": 100,
+      "n_correct": 81,
+      "accuracy": 0.81,
+      "ci95_low": 0.722212,
+      "ci95_high": 0.874852,
+      "n_infra_errors": 0,
+      "n_truncated": 7,
+      "n_extract_failed": 0,
+      "status": "ok"
+    },
+    "humanevalplus": {
+      "n_items": 164,
+      "n_correct": 95,
+      "accuracy": 0.579268,
+      "ci95_low": 0.502746,
+      "ci95_high": 0.652162,
+      "n_infra_errors": 0,
+      "n_truncated": 1,
+      "n_timeouts": 1,
+      "n_base_passed": 107,
+      "base_accuracy": 0.652439,
+      "status": "ok"
+    },
+    "ifeval": {
+      "n_items": 100,
+      "n_correct": 70,
+      "accuracy": 0.7,
+      "ci95_low": 0.604151,
+      "ci95_high": 0.781051,
+      "n_infra_errors": 0,
+      "n_truncated": 8,
+      "n_extract_failed": 0,
+      "metric": "prompt_level_strict",
+      "n_prompt_loose": 77,
+      "prompt_loose_accuracy": 0.77,
+      "instruction_strict_accuracy": 0.7875,
+      "instruction_loose_accuracy": 0.84375,
+      "status": "ok"
+    },
+    "mbppplus": {
+      "n_items": 100,
+      "n_correct": 57,
+      "accuracy": 0.57,
+      "ci95_low": 0.472154,
+      "ci95_high": 0.662667,
+      "n_infra_errors": 0,
+      "n_truncated": 3,
+      "n_timeouts": 7,
+      "n_base_passed": 67,
+      "base_accuracy": 0.67,
+      "status": "ok"
+    },
+    "mmlu-pro": {
+      "n_items": 140,
+      "n_correct": 70,
+      "accuracy": 0.5,
+      "ci95_low": 0.41829,
+      "ci95_high": 0.58171,
+      "n_infra_errors": 0,
+      "n_truncated": 11,
+      "n_extract_failed": 12,
+      "status": "ok"
+    }
+  },
+  "coding_pass_rate": 0.575758,
+  "coding_ci": [
+    0.515473,
+    0.633869
+  ],
+  "coding_base_pass_rate": 0.659091,
+  "text_mean": 0.67,
+  "summary_mean": 0.622879,
+  "headline_status": "ok",
+  "kld": {
+    "role": "compare",
+    "ppl": 7.858695,
+    "ppl_base": 7.681892,
+    "ppl_ratio": 1.023016,
+    "kld_mean": 0.020705,
+    "kld_uncertainty": 0.000599,
+    "kld_p99": 0.180063,
+    "mean_dp_pct": -0.465,
+    "rms_dp_pct": 3.856,
+    "same_top_p": 93.48,
+    "status": "ok"
+  },
+  "scorer": {
+    "commit": "f7c9ddcc39257d499bcdfae6fbd69af09959fba6",
+    "dirty": false,
+    "sandbox": "docker",
+    "sandbox_image": "python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+    "versions": {
+      "ifeval": "google-research/google-research@e6890f85757dd84e27ca6df2dd30651dafad28e0 (vendored, tools/ifeval)",
+      "nltk": "3.9.2",
+      "langdetect": "1.0.9",
+      "absl-py": "2.3.1",
+      "immutabledict": "4.2.1",
+      "numpy_in_sandbox": "2.2.6",
+      "python_scorer": "3.13.5"
+    },
+    "test_patches": [
+      "HumanEval/32"
+    ]
+  },
+  "private_verification": {
+    "scorer_commit": "f7c9ddcc39257d499bcdfae6fbd69af09959fba6",
+    "sandbox": "python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016",
+    "files": {
+      "quality/items-gsm8k.jsonl": "be2adf3b23ac1cd5059942862fd9358fbc8bd02ea2cc980be0efce31550a6ebf",
+      "quality/items-humanevalplus.jsonl": "45bfbbe0543a96051c8408fe6101ffbffd456ff9125250154d71be1c0860e9f6",
+      "quality/items-ifeval.jsonl": "c498fafe02d9e71041b432b0c3cbc2982ffde6ea6dcc550c4c1c57e6c6a23aac",
+      "quality/items-mbppplus.jsonl": "db739aeb28d24d69e28adb4de1770e25c1b447f4e534cf31a25a04668bbf1484",
+      "quality/items-mmlu-pro.jsonl": "c7369ec42c434f92294f85b5e9eec6dc3a47248efcc143f79422dd85cee10428",
+      "quality/sandbox.log": "dfb5ad4d21105397e9b2f3b1a6ab34c3dad0f2bf0c3db239f40384316e95fa36"
+    },
+    "date": "2026-12-17",
+    "verified_by": "dev"
+  }
+}
