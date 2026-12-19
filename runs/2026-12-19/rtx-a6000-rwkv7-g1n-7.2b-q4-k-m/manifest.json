@@ -1,0 +1,114 @@
+{
+  "schema_version": "1.0",
+  "run_id": "rtx-a6000-rwkv7-g1n-7.2b-q4-k-m",
+  "run_kind": "benchmark",
+  "status": "ok",
+  "exit_code": 0,
+  "timestamp_utc": "2026-12-19T10:26:43Z",
+  "duration_seconds": 9.776,
+  "provider": "runpod",
+  "gpu": {
+    "name": "NVIDIA RTX A6000",
+    "slug": "rtx-a6000",
+    "vram_mib": 49140,
+    "driver_version": "595.112.07",
+    "cuda_version": "13.2",
+    "compute_capability": "8.6",
+    "count_on_host": 1,
+    "power_limit_w": 300.0,
+    "backend": "CUDA"
+  },
+  "cpu": {
+    "model": "Intel(R) Xeon(R) Gold 6342 CPU @ 2.80GHz",
+    "threads": 96,
+    "ram_mib": 515596
+  },
+  "os": {
+    "pretty_name": "Ubuntu 24.04.5 LTS",
+    "kernel": "6.8.0-138-generic",
+    "container": null
+  },
+  "llama_cpp": {
+    "repo": "https://github.com/ggml-org/llama.cpp",
+    "commit": "918fe468dbaae80bcdaf975c1b368023f2578ead",
+    "tag": "b12843",
+    "build_flags": [
+      "-DCMAKE_BUILD_TYPE=Release",
+      "-DLLAMA_CURL=OFF",
+      "-DLLAMA_OPENSSL=OFF",
+      "-DGGML_CUDA=ON",
+      "-DCMAKE_CUDA_ARCHITECTURES=86"
+    ],
+    "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+  },
+  "model": {
+    "slug": "rwkv7-g1n-7.2b",
+    "display_name": "RWKV7 G1n 7.2B",
+    "hf_repo": "shoumenchougou/RWKV7-G1n-7.2B-GGUF",
+    "hf_revision": "24ace2c0688f48830b6f45f7e0025732575afaa6",
+    "filename": "rwkv7-g1n-7.2b-Q4_K_M.gguf",
+    "quant": "Q4_K_M",
+    "size_bytes": 4579576128,
+    "sha256": "3b69c8d284d8496b75b9f9c5ca046766059d363a9a3e6244ca183d4e233c3384"
+  },
+  "settings": {
+    "n_prompt": 512,
+    "n_gen": 128,
+    "n_gpu_layers": 99,
+    "repetitions": 5,
+    "extra_args": [],
+    "n_threads": 48
+  },
+  "command": "llama-bench -m rwkv7-g1n-7.2b-Q4_K_M.gguf -p 512 -n 128 -ngl 99 -r 5 -o json",
+  "files": [
+    {
+      "name": "gpu-state-after.csv",
+      "role": "gpu-state",
+      "sha256": "0d20392c6e7ea944ca33ac939d5b110ec2f434321d0b83ca3130d995fdda586f",
+      "bytes": 393
+    },
+    {
+      "name": "gpu-state-before.csv",
+      "role": "gpu-state",
+      "sha256": "ffa08c98a24799261f6a8078aa570bfdaa5d85e6b0927f94d2cf9c1789d53fb2",
+      "bytes": 389
+    },
+    {
+      "name": "llama-bench.json",
+      "role": "benchmark-output",
+      "sha256": "12047b8de9f0251ddd62ce8aec88b28ad00ffab82b67dd1c8ad47af94b9ee284",
+      "bytes": 2609
+    },
+    {
+      "name": "llama-bench.stderr.txt",
+      "role": "benchmark-stderr",
+      "sha256": "77446775f3e9cbb3e2c2d4d857a52fdad6ba3d009e7ea5a1a8534df9401f4dc0",
+      "bytes": 142
+    },
+    {
+      "name": "system-info.txt",
+      "role": "system-info",
+      "sha256": "9f5f1ab18d8cbe54801262183d73c594ffe56be4d789ac404fd1deddf1f3bd30",
+      "bytes": 21086
+    }
+  ],
+  "pod": {
+    "pod_id": "92qyb6sljv70ps",
+    "created_utc": "2026-12-19T09:50:46Z",
+    "created_source": "pod boot (pod_start.sh)",
+    "gpu_type": "RTX_A6000",
+    "hourly_rate": 0.696,
+    "terminated_utc": "2026-12-19T09:50:46Z",
+    "terminate_source": "terminate_pod.sh",
+    "duration_seconds": 0.0,
+    "cost_usd": 0.0
+  },
+  "provenance": {
+    "artifact_sha": "d85f2bd9b8c140f3fc24c62ccd9053d717c6866d",
+    "origin_main_sha": "d85f2bd9b8c140f3fc24c62ccd9053d717c6866d",
+    "behind_commits": 0,
+    "allow_stale": false,
+    "reason": null,
+    "checked_at": "2026-12-19T09:47:05Z"
+  }
+}
