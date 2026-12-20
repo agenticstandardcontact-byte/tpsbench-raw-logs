@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.0",
+  "run_id": "rtx-4000-ada-generation-llama-3.1-8b-instruct-q4-k-m",
+  "run_kind": "benchmark",
+  "status": "ok",
+  "exit_code": 0,
+  "timestamp_utc": "2026-12-19T18:09:20Z",
+  "duration_seconds": 14.014,
+  "provider": "runpod",
+  "gpu": {
+    "name": "NVIDIA RTX 4000 Ada Generation",
+    "slug": "rtx-4000-ada-generation",
+    "vram_mib": 20475,
+    "driver_version": "595.112.13",
+    "cuda_version": "13.2",
+    "compute_capability": "8.9",
+    "count_on_host": 1,
+    "power_limit_w": 130.0,
+    "backend": "CUDA"
+  },
+  "cpu": {
+    "model": "AMD EPYC 7282 16-Core Processor",
+    "threads": 64,
+    "ram_mib": 1031919
+  },
+  "os": {
+    "pretty_name": "Ubuntu 24.04.5 LTS",
+    "kernel": "6.8.0-138-generic",
+    "container": null
+  },
+  "llama_cpp": {
+    "repo": "https://github.com/ggml-org/llama.cpp",
+    "commit": "918fe468dbaae80bcdaf975c1b368023f2578ead",
+    "tag": "b12843",
+    "build_flags": [
+      "-DCMAKE_BUILD_TYPE=Release",
+      "-DLLAMA_CURL=OFF",
+      "-DLLAMA_OPENSSL=OFF",
+      "-DGGML_CUDA=ON",
+      "-DCMAKE_CUDA_ARCHITECTURES=89"
+    ],
+    "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+  },
+  "model": {
+    "slug": "llama-3.1-8b-instruct",
+    "display_name": "Llama 3.1 8B Instruct",
+    "hf_repo": "bartowski/Meta-Llama-3.1-8B-Instruct-GGUF",
+    "hf_revision": "bf5b95e96dac0462e2a09145ec66cae9a3f12067",
+    "filename": "Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+    "quant": "Q4_K_M",
+    "size_bytes": 4920739232,
+    "sha256": "7b064f5842bf9532c91456deda288a1b672397a54fa729aa665952863033557c"
+  },
+  "settings": {
+    "n_prompt": 512,
+    "n_gen": 128,
+    "n_gpu_layers": 99,
+    "repetitions": 5,
+    "extra_args": [],
+    "n_threads": 32
+  },
+  "command": "llama-bench -m Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf -p 512 -n 128 -ngl 99 -r 5 -o json",
+  "files": [
+    {
+      "name": "gpu-state-after.csv",
+      "role": "gpu-state",
+      "sha256": "b1e18a45fefb2be964bf414de7f1eb98c169e6000c56c7bde227830337dcb573",
+      "bytes": 393
+    },
+    {
+      "name": "gpu-state-before.csv",
+      "role": "gpu-state",
+      "sha256": "c4f66c3b5a7b8bbfe4ba6393ea02ccf0ee2ae5ac6b1cccf215051c9fcdca7572",
+      "bytes": 389
+    },
+    {
+      "name": "llama-bench.json",
+      "role": "benchmark-output",
+      "sha256": "3826c8477023b0b81d80fdfa8fea7378f10780b87f6ca87abcb03f02bc831c16",
+      "bytes": 2644
+    },
+    {
+      "name": "llama-bench.stderr.txt",
+      "role": "benchmark-stderr",
+      "sha256": "8bfdc2ad64750b5a1aebbc5af4e52aaa41c768a4245e9854cf0e844d9b1295e7",
+      "bytes": 156
+    },
+    {
+      "name": "system-info.txt",
+      "role": "system-info",
+      "sha256": "a80b184838021bdd71e4c7b5d4094ab50bbcb1b28b593f9e78f3b718549e219d",
+      "bytes": 21126
+    }
+  ],
+  "pod": {
+    "pod_id": "zi7jpojs4q6ftt",
+    "created_utc": "2026-12-19T17:41:18Z",
+    "created_source": "pod boot (pod_start.sh)"
+  },
+  "provenance": {
+    "artifact_sha": "5a1287ef16fb186b4c3ab8e71864ecc2565cd088",
+    "origin_main_sha": "5a1287ef16fb186b4c3ab8e71864ecc2565cd088",
+    "behind_commits": 0,
+    "allow_stale": false,
+    "reason": null,
+    "checked_at": "2026-12-19T17:31:29Z"
+  }
+}
