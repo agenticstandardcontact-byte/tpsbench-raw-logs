@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.0",
+  "run_id": "rtx-4090-deepseek-r1-distill-qwen-32b-q4-k-m",
+  "run_kind": "benchmark",
+  "status": "ok",
+  "exit_code": 0,
+  "timestamp_utc": "2026-12-24T20:30:39Z",
+  "duration_seconds": 20.812,
+  "provider": "runpod",
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 4090",
+    "slug": "rtx-4090",
+    "vram_mib": 24564,
+    "driver_version": "595.112.13",
+    "cuda_version": "13.2",
+    "compute_capability": "8.9",
+    "count_on_host": 1,
+    "power_limit_w": 450.0,
+    "backend": "CUDA"
+  },
+  "cpu": {
+    "model": "AMD Ryzen 9 7950X 16-Core Processor",
+    "threads": 32,
+    "ram_mib": 127941
+  },
+  "os": {
+    "pretty_name": "Ubuntu 24.04.5 LTS",
+    "kernel": "6.8.0-149-generic",
+    "container": null
+  },
+  "llama_cpp": {
+    "repo": "https://github.com/ggml-org/llama.cpp",
+    "commit": "918fe468dbaae80bcdaf975c1b368023f2578ead",
+    "tag": "b12843",
+    "build_flags": [
+      "-DCMAKE_BUILD_TYPE=Release",
+      "-DLLAMA_CURL=OFF",
+      "-DLLAMA_OPENSSL=OFF",
+      "-DGGML_CUDA=ON",
+      "-DCMAKE_CUDA_ARCHITECTURES=89"
+    ],
+    "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0"
+  },
+  "model": {
+    "slug": "deepseek-r1-distill-qwen-32b",
+    "display_name": "DeepSeek-R1-Distill-Qwen-32B",
+    "hf_repo": "bartowski/DeepSeek-R1-Distill-Qwen-32B-GGUF",
+    "hf_revision": "1dc8cf9ffa5dd333057ea1b09ccf4772d8726dec",
+    "filename": "DeepSeek-R1-Distill-Qwen-32B-Q4_K_M.gguf",
+    "quant": "Q4_K_M",
+    "size_bytes": 19851335840,
+    "sha256": "bed9b0f551f5b95bf9da5888a48f0f87c37ad6b72519c4cbd775f54ac0b9fc62"
+  },
+  "settings": {
+    "n_prompt": 512,
+    "n_gen": 128,
+    "n_gpu_layers": 99,
+    "repetitions": 5,
+    "extra_args": [],
+    "n_threads": 16
+  },
+  "command": "llama-bench -m DeepSeek-R1-Distill-Qwen-32B-Q4_K_M.gguf -p 512 -n 128 -ngl 99 -r 5 -o json",
+  "files": [
+    {
+      "name": "gpu-state-after.csv",
+      "role": "gpu-state",
+      "sha256": "eafd20adaf968098f8b1c65fd1870b2fca5de872e1650ddff028b72a90a5b408",
+      "bytes": 396
+    },
+    {
+      "name": "gpu-state-before.csv",
+      "role": "gpu-state",
+      "sha256": "d1721b9ab8c48bea74d7c354555270dad816c1231994c890e5792cba068f0075",
+      "bytes": 390
+    },
+    {
+      "name": "llama-bench.json",
+      "role": "benchmark-output",
+      "sha256": "4710447f3903469118068fd0542abeaae57825f7a0865523f19e8e282eede096",
+      "bytes": 2643
+    },
+    {
+      "name": "llama-bench.stderr.txt",
+      "role": "benchmark-stderr",
+      "sha256": "df162b28ebd3bb89eb8c027abef29024c7d44d0751ec8d34b0b5da41d9e45c7e",
+      "bytes": 149
+    },
+    {
+      "name": "system-info.txt",
+      "role": "system-info",
+      "sha256": "e7036d62c2a36e6d24765a51d6e73929f0840653ca7275cc4305f16697cca288",
+      "bytes": 21188
+    }
+  ],
+  "pod": {
+    "pod_id": "2nvygr4kma4e3c",
+    "created_utc": "2026-12-24T20:22:08Z",
+    "created_source": "pod boot (pod_start.sh)"
+  },
+  "provenance": {
+    "artifact_sha": "c44fccda4a79934b8e8964d12fdd3404593c7967",
+    "origin_main_sha": "c44fccda4a79934b8e8964d12fdd3404593c7967",
+    "behind_commits": 0,
+    "allow_stale": false,
+    "reason": null,
+    "checked_at": "2026-12-23T04:22:14Z"
+  }
+}
