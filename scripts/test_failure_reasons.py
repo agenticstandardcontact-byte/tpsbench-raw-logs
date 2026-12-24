@@ -1,6 +1,7 @@
 """Check that the manifest schema accepts every failure_reason value that
-tpsbench makes into a run manifest (the 7 original values plus the 4
-cuda_health values added for tpsbench#163 / raw-logs#18), and rejects an
+tpsbench makes into a run manifest (the 7 original values, the 4
+cuda_health values added for tpsbench#163 / raw-logs#18 and the 3
+eval/quality values added for raw-logs#29), and rejects an
 unknown one.
 
     python3 scripts/test_failure_reasons.py
@@ -31,6 +32,9 @@ REASONS = [
     "driver_below_floor",
     "llama_bench_json_malformed",
     "llama_bench_json_empty",
+    "eval_timeout",
+    "server_failed",
+    "generation_failed",
 ]
 
 BASE = {
