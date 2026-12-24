@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0",
+  "run_id": "cuda-health-fixture",
+  "run_kind": "fixture",
+  "status": "error",
+  "failure_reason": "cuda_not_initialised",
+  "exit_code": 1,
+  "timestamp_utc": "2026-01-01T00:00:00Z",
+  "provider": "synthetic",
+  "gpu": {
+    "name": "none",
+    "vram_mib": 0,
+    "driver_version": "none",
+    "backend": "CPU"
+  },
+  "cpu": {
+    "model": "fixture",
+    "threads": 1
+  },
+  "os": {
+    "pretty_name": "fixture",
+    "kernel": "fixture"
+  },
+  "llama_cpp": {
+    "repo": "https://github.com/ggml-org/llama.cpp",
+    "commit": "0000000000000000000000000000000000000000",
+    "build_flags": []
+  },
+  "model": {
+    "slug": "fixture",
+    "hf_repo": "fixture/fixture",
+    "filename": "fixture.gguf",
+    "quant": "Q4_K_M",
+    "size_bytes": 1,
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "settings": {
+    "n_prompt": 512,
+    "n_gen": 128,
+    "n_gpu_layers": 99,
+    "repetitions": 3
+  },
+  "command": "synthetic fixture, no command was run",
+  "notes": "Schema fixture for failure_reason cuda_not_initialised. Not a measurement; never publish it as a result.",
+  "files": [
+    {
+      "name": "README.md",
+      "sha256": "0b1737aca58baca41994e8272019f3091f1cbf1f036d70fdac0104b81e1c6e4e",
+      "bytes": 190,
+      "role": "other"
+    },
+    {
+      "name": "benchmark-stderr.txt",
+      "sha256": "5cf17d4861dac29f9d9e4763e659bb1544b6e2909b54eed2faf252fa3aacaa2e",
+      "bytes": 78,
+      "role": "benchmark-stderr"
+    }
+  ]
+}
