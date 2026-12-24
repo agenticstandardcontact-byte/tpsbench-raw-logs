@@ -183,7 +183,7 @@ UTC date, the new attempt is written to a sibling folder with a numeric suffix (
 …) and the earlier folder is left untouched.
 
 Keeping download and checksum failures, and never overwriting an existing run folder, is
-implemented in the site repository's `run_bench.sh` ([tpsbench#52](https://github.com/agenticstandardcontact-byte/tpsbench/pull/52), stacked on #50). Until that change is
+implemented in the site repository's `run_bench.sh`. Until that change is
 merged, an older harness may still drop those cases or overwrite a same-day folder.
 
 ## How the numbers get onto the website

@@ -5,7 +5,7 @@ Two sessions ran on this date, one on an RTX 4090 and one on an RTX 3090. Both u
 ## `rtx-4090-*`
 
 * Runpod **Secure Cloud**, `NVIDIA GeForce RTX 4090` 24 GB, driver 595.112.07, CUDA 13.2, compute capability 8.9, power limit 450 W.
-* Pod identifier not recorded for this session: the launch did not write it down, so the run manifests are the only host record (fixed for later runs in [tpsbench#144](https://github.com/agenticstandardcontact-byte/tpsbench/issues/144)).
+* Pod identifier not recorded for this session: the launch did not write it down, so the run manifests are the only host record (fixed for later runs).
 * Panel: Gemma 4 12B IT at Q4_K_M and Q8_0, from `bench.config.next.json` (config_version 1.1-next), two of the eleven configs in that next panel.
 * Both configs finished with `status: ok`. Both fitted in 24 GB at `-ngl 99`, so there are no "did not fit" rows.
 

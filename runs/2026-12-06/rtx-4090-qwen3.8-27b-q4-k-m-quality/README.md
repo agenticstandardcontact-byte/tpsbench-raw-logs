@@ -11,8 +11,7 @@ scores yourself: recomputation needs the per-item answers listed as withheld bel
 
 The `manifest.json` here is a re-cut of the run's original manifest: same fields, same
 values, with only the published files listed. The original manifest (8,668 bytes, SHA-256
-`4476a2e43b4a5bfb26161108d6b537d29a01855a53358683e215c76251e7c1e9`) is recorded on
-<https://github.com/agenticstandardcontact-byte/tpsbench/issues/15>. That original hash
+`4476a2e43b4a5bfb26161108d6b537d29a01855a53358683e215c76251e7c1e9`) predates this folder and is not published here. That original hash
 does not describe this folder; `manifest.json` in this folder does.
 
 The published copy is flat: `scores.json` and `kld.txt` sit at the folder root, because
