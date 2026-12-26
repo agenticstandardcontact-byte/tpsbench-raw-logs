@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.0",
+  "run_id": "rtx-3070-gemma-2-9b-it-q4-k-m",
+  "run_kind": "benchmark",
+  "status": "ok",
+  "exit_code": 0,
+  "timestamp_utc": "2026-12-25T23:36:04Z",
+  "duration_seconds": 15.873,
+  "provider": "runpod",
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 3070",
+    "slug": "rtx-3070",
+    "vram_mib": 8192,
+    "driver_version": "595.99.02",
+    "cuda_version": "13.2",
+    "compute_capability": "8.6",
+    "count_on_host": 1,
+    "power_limit_w": 220.0,
+    "backend": "CUDA"
+  },
+  "cpu": {
+    "model": "AMD EPYC 7B12 64-Core Processor",
+    "threads": 128,
+    "ram_mib": 257561
+  },
+  "os": {
+    "pretty_name": "Ubuntu 24.04.5 LTS",
+    "kernel": "6.8.0-147-generic",
+    "container": null
+  },
+  "llama_cpp": {
+    "repo": "https://github.com/ggml-org/llama.cpp",
+    "commit": "918fe468dbaae80bcdaf975c1b368023f2578ead",
+    "tag": "b12843",
+    "build_flags": [
+      "-DCMAKE_BUILD_TYPE=Release",
+      "-DLLAMA_CURL=OFF",
+      "-DLLAMA_OPENSSL=OFF",
+      "-DGGML_CUDA=ON",
+      "-DCMAKE_CUDA_ARCHITECTURES=86"
+    ],
+    "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0"
+  },
+  "model": {
+    "slug": "gemma-2-9b-it",
+    "display_name": "Gemma 2 9B IT",
+    "hf_repo": "bartowski/gemma-2-9b-it-GGUF",
+    "hf_revision": "d731033f3dc4018261fd39896e50984d398b4ac5",
+    "filename": "gemma-2-9b-it-Q4_K_M.gguf",
+    "quant": "Q4_K_M",
+    "size_bytes": 5761057728,
+    "sha256": "13b2a7b4115bbd0900162edcebe476da1ba1fc24e718e8b40d32f6e300f56dfe"
+  },
+  "settings": {
+    "n_prompt": 512,
+    "n_gen": 128,
+    "n_gpu_layers": 99,
+    "repetitions": 5,
+    "extra_args": [],
+    "n_threads": 64
+  },
+  "command": "llama-bench -m gemma-2-9b-it-Q4_K_M.gguf -p 512 -n 128 -ngl 99 -r 5 -o json",
+  "files": [
+    {
+      "name": "gpu-state-after.csv",
+      "role": "gpu-state",
+      "sha256": "855c2b32abd893b73e37d323f9b8266fb704a829b6492e212acc771c2206700e",
+      "bytes": 391
+    },
+    {
+      "name": "gpu-state-before.csv",
+      "role": "gpu-state",
+      "sha256": "563b7cfdba9fa772c764014f98d1f00204f25dbaa1254ff019dc581205bac03a",
+      "bytes": 388
+    },
+    {
+      "name": "llama-bench.json",
+      "role": "benchmark-output",
+      "sha256": "8aff02f8c65535d2c81310b7f75a8cd47587f4550939f8581804a32f9bc49a08",
+      "bytes": 2605
+    },
+    {
+      "name": "llama-bench.stderr.txt",
+      "role": "benchmark-stderr",
+      "sha256": "b31837f1463fcb4734bf7865424cb4666076f8eca1ccb3470098307cfbc7c983",
+      "bytes": 147
+    },
+    {
+      "name": "system-info.txt",
+      "role": "system-info",
+      "sha256": "c2ffadbe2314b2b5a1a41a9528e494eca233d754a71237f05e72a74a72a30495",
+      "bytes": 20309
+    }
+  ],
+  "pod": {
+    "pod_id": "wb62bsbxmigpuc",
+    "created_utc": "2026-12-25T23:22:16Z",
+    "created_source": "pod boot (pod_start.sh)"
+  },
+  "provenance": {
+    "artifact_sha": "c44fccda4a79934b8e8964d12fdd3404593c7967",
+    "origin_main_sha": "c44fccda4a79934b8e8964d12fdd3404593c7967",
+    "behind_commits": 0,
+    "allow_stale": false,
+    "reason": null,
+    "checked_at": "2026-12-23T04:22:14Z"
+  }
+}
