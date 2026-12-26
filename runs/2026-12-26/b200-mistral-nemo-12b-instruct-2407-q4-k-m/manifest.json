@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.0",
+  "run_id": "b200-mistral-nemo-12b-instruct-2407-q4-k-m",
+  "run_kind": "benchmark",
+  "status": "ok",
+  "exit_code": 0,
+  "timestamp_utc": "2026-12-26T17:26:39Z",
+  "duration_seconds": 6.541,
+  "provider": "runpod",
+  "gpu": {
+    "name": "NVIDIA B200",
+    "slug": "b200",
+    "vram_mib": 183359,
+    "driver_version": "595.112.07",
+    "cuda_version": "13.2",
+    "compute_capability": "10.0",
+    "count_on_host": 1,
+    "power_limit_w": 1000.0,
+    "backend": "CUDA"
+  },
+  "cpu": {
+    "model": "Intel(R) Xeon(R) 6960P",
+    "threads": 288,
+    "ram_mib": 3095953
+  },
+  "os": {
+    "pretty_name": "Ubuntu 24.04.5 LTS",
+    "kernel": "6.8.0-149-generic",
+    "container": null
+  },
+  "llama_cpp": {
+    "repo": "https://github.com/ggml-org/llama.cpp",
+    "commit": "918fe468dbaae80bcdaf975c1b368023f2578ead",
+    "tag": "b12843",
+    "build_flags": [
+      "-DCMAKE_BUILD_TYPE=Release",
+      "-DLLAMA_CURL=OFF",
+      "-DLLAMA_OPENSSL=OFF",
+      "-DGGML_CUDA=ON",
+      "-DCMAKE_CUDA_ARCHITECTURES=100"
+    ],
+    "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0"
+  },
+  "model": {
+    "slug": "mistral-nemo-12b-instruct-2407",
+    "display_name": "Mistral Nemo 12B Instruct 2407",
+    "hf_repo": "bartowski/Mistral-Nemo-Instruct-2407-GGUF",
+    "hf_revision": "a2dd64a0a76ea1bdb2bb6ab6fa5496b003c7c908",
+    "filename": "Mistral-Nemo-Instruct-2407-Q4_K_M.gguf",
+    "quant": "Q4_K_M",
+    "size_bytes": 7477208192,
+    "sha256": "7c1a10d202d8788dbe5628dc962254d10654c853cae6aaeca0618f05490d4a46"
+  },
+  "settings": {
+    "n_prompt": 512,
+    "n_gen": 128,
+    "n_gpu_layers": 99,
+    "repetitions": 5,
+    "extra_args": [],
+    "n_threads": 144
+  },
+  "command": "llama-bench -m Mistral-Nemo-Instruct-2407-Q4_K_M.gguf -p 512 -n 128 -ngl 99 -r 5 -o json",
+  "files": [
+    {
+      "name": "gpu-state-after.csv",
+      "role": "gpu-state",
+      "sha256": "1beee6703318173693a398c24c2a82091b0f704ef599e32ae379c37574f622b8",
+      "bytes": 399
+    },
+    {
+      "name": "gpu-state-before.csv",
+      "role": "gpu-state",
+      "sha256": "e5339703f2fb901dad38c6e14e3810ae67597bc89025adae1a3714eaaa58bef4",
+      "bytes": 399
+    },
+    {
+      "name": "llama-bench.json",
+      "role": "benchmark-output",
+      "sha256": "8c6fc8f52f4a75469488438f8fcda345a643213ae39f7a908dda10ae1020b5f6",
+      "bytes": 2587
+    },
+    {
+      "name": "llama-bench.stderr.txt",
+      "role": "benchmark-stderr",
+      "sha256": "b9d7af34efec4fd09bcb376fc6d324ec05a1228f0a80c6b59da9af6be22ae3e8",
+      "bytes": 140
+    },
+    {
+      "name": "system-info.txt",
+      "role": "system-info",
+      "sha256": "bd9069c572f1511d8b0d0d3aead8c78cf133952c8155711b121f0154cafb2408",
+      "bytes": 21709
+    }
+  ],
+  "pod": {
+    "pod_id": "koz422o7pq6vi1",
+    "created_utc": "2026-12-26T17:20:56Z",
+    "created_source": "pod boot (pod_start.sh)"
+  },
+  "provenance": {
+    "artifact_sha": "c44fccda4a79934b8e8964d12fdd3404593c7967",
+    "origin_main_sha": "c44fccda4a79934b8e8964d12fdd3404593c7967",
+    "behind_commits": 0,
+    "allow_stale": false,
+    "reason": null,
+    "checked_at": "2026-12-23T04:22:14Z"
+  }
+}
