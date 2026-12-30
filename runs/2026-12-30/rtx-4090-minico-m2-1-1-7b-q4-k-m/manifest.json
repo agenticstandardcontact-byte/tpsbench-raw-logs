@@ -1,0 +1,48 @@
+{
+  "schema": "tpsbench-run-manifest/1",
+  "run_id": "rtx-4090-minico-m2-1-1-7b-q4-k-m",
+  "kind": "benchmark",
+  "date": "2026-12-30",
+  "provider": "runpod",
+  "pod_id": "ad3ef62ho0u27u",
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "vram_gb": 24,
+  "driver": "595.112.13",
+  "cuda": "13.2",
+  "os": "Ubuntu 24.04.5 LTS",
+  "kernel": "6.8.0-149-generic",
+  "image": "runpod/pytorch:3.1.1-cu1320-torch291-ubuntu2404",
+  "model": {
+    "display_name": "Minico M2.1 1.7B",
+    "slug": "minico-m2-1-1-7b",
+    "hf_repo": "Mincofficial/Minico-M2.1-1.7B-GGUF",
+    "hf_revision": "6be0a2d192e956ad2137a7c339e837c1c6c14c57",
+    "filename": "Minico-M2.1-1.7B-Q4_K_M.gguf",
+    "quant": "Q4_K_M",
+    "size_bytes": 1099628736,
+    "sha256": "0e6f36d8107d553932ed56c4b5f8d045e5b0981dfc3f20b07569d136f04240db",
+    "sha256_verified": true
+  },
+  "llama_cpp": {
+    "repo": "https://github.com/ggml-org/llama.cpp",
+    "tag": "b12843",
+    "commit": "918fe468dbaae80bcdaf975c1b368023f2578ead"
+  },
+  "build_flags": "-DCMAKE_BUILD_TYPE=Release -DLLAMA_CURL=OFF -DLLAMA_OPENSSL=OFF -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=89",
+  "command": "llama-bench -m Minico-M2.1-1.7B-Q4_K_M.gguf -p 512 -n 128 -ngl 99 -r 5 -o json",
+  "settings": {
+    "n_prompt": 512,
+    "n_gen": 128,
+    "n_gpu_layers": 99,
+    "repetitions": 5
+  },
+  "exit_code": 0,
+  "duration_seconds": 3,
+  "results": {
+    "prompt_ts": 27215.229531,
+    "prompt_sd": 11368.473393,
+    "gen_ts": 509.466748,
+    "gen_sd": 5.700005
+  },
+  "note": "Pod created by Pool Orchestrator via vault bearer; dev drove llama.cpp at the panel pin over SSH. run_bench.sh not used."
+}
