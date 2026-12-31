@@ -1,0 +1,7 @@
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 48541 MiB):
+  Device 0: NVIDIA A40, compute capability 8.6, VMM: yes, VRAM: 48541 MiB
+load_backend: loaded CUDA backend from /workspace/lb/llama-b12843/libggml-cuda.so
+load_backend: loaded RPC backend from /workspace/lb/llama-b12843/libggml-rpc.so
+load_backend: loaded CPU backend from /workspace/lb/llama-b12843/libggml-cpu-icelake.so
+version: 1.1.0-dev (build 12843, commit 918fe468d)
+built with GNU 13.3.0 for Linux x86_64
