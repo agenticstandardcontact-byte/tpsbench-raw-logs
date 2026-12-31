@@ -1,0 +1,83 @@
++ cd /workspace
++ export PATH=/usr/local/cuda/bin:/usr/local/nvidia/bin:/usr/local/cuda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
++ PATH=/usr/local/cuda/bin:/usr/local/nvidia/bin:/usr/local/cuda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
++ R=https://github.com/ggml-org/llama.cpp/releases/download/b12843
+++ date -u +%FT%TZ
+++ hostname
++ echo start 2026-12-31T16:27:46Z 11b2c3fc36ad
+start 2026-12-31T16:27:46Z 11b2c3fc36ad
++ mkdir -p lb
++ curl -sSL --retry 3 -o lb/lb.tgz https://github.com/ggml-org/llama.cpp/releases/download/b12843/llama-b12843-bin-ubuntu-cuda-12.8-x64.tar.gz
++ curl -sSL --retry 3 -o lb/cu.tgz https://github.com/ggml-org/llama.cpp/releases/download/b12843/cudart-llama-b12843-bin-ubuntu-cuda-12.8-x64.tar.gz
++ tar xzf lb/lb.tgz -C lb
++ tar xzf lb/cu.tgz -C lb
+++ find /workspace/lb -name llama-bench -type f
+++ head -1
++ LB=/workspace/lb/llama-b12843/llama-bench
++ find /workspace/lb -name '*.so*' -exec chmod +x '{}' +
++ chmod +x /workspace/lb/llama-b12843/llama-bench
++++ head -1
++++ find /workspace/lb -name libcudart.so.12
+++ dirname /workspace/lb/cudart-llama-b12843-bin-ubuntu-cuda-12.8-x64/libcudart.so.12
++ CU=/workspace/lb/cudart-llama-b12843-bin-ubuntu-cuda-12.8-x64
+++ dirname /workspace/lb/llama-b12843/llama-bench
++ export LD_LIBRARY_PATH=/workspace/lb/cudart-llama-b12843-bin-ubuntu-cuda-12.8-x64:/workspace/lb/llama-b12843:/usr/local/nvidia/lib:/usr/local/nvidia/lib64:/usr/local/cuda/lib64
++ LD_LIBRARY_PATH=/workspace/lb/cudart-llama-b12843-bin-ubuntu-cuda-12.8-x64:/workspace/lb/llama-b12843:/usr/local/nvidia/lib:/usr/local/nvidia/lib64:/usr/local/cuda/lib64
++ nvidia-smi
++ nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv
++ /workspace/lb/llama-b12843/llama-bench --version
++ uname -r
++ grep -q 'loaded CUDA backend' ver.txt
++ FAIL=0
++ IFS=';'
++ read -ra ENTRIES
++ for e in "${ENTRIES[@]}"
++ IFS='|'
++ read -r slug sha url
++ mkdir -p falcon3-7b-instruct
++ curl -sSL --retry 3 -o falcon3-7b-instruct/m.gguf https://huggingface.co/bartowski/Falcon3-7B-Instruct-GGUF/resolve/808173089c283af58de6ca926db1e591fc89f2ea/Falcon3-7B-Instruct-Q4_K_M.gguf
++ echo 'f25718c3305af9a8b7b3298b6761c4fcc9eebabb5ac4fc3ddb07c8223b8204ea  falcon3-7b-instruct/m.gguf'
++ sha256sum -c -
++ cp falcon3-7b-instruct/sha.ok falcon3-7b-instruct/model.sha256
++ for fa in on off
++ '[' on = on ']'
++ set -- '-fa on' '-fa 1' -fa
++ ok=0
++ for a in "$@"
++ /workspace/lb/llama-b12843/llama-bench -m falcon3-7b-instruct/m.gguf -p 512 -n 128 -ngl 99 -r 5 -fa on -o json
++ grep -q avg_ts falcon3-7b-instruct/fa_on.json
++ grep -q '"backends": "CUDA"' falcon3-7b-instruct/fa_on.json
++ grep -q '"gpu_info": "NVIDIA' falcon3-7b-instruct/fa_on.json
++ echo 'USED [-fa on]'
++ ok=1
++ break
++ '[' 1 = 1 ']'
++ for fa in on off
++ '[' off = on ']'
++ set -- '-fa off' '-fa 0' ''
++ ok=0
++ for a in "$@"
++ /workspace/lb/llama-b12843/llama-bench -m falcon3-7b-instruct/m.gguf -p 512 -n 128 -ngl 99 -r 5 -fa off -o json
++ grep -q avg_ts falcon3-7b-instruct/fa_off.json
++ grep -q '"backends": "CUDA"' falcon3-7b-instruct/fa_off.json
++ grep -q '"gpu_info": "NVIDIA' falcon3-7b-instruct/fa_off.json
++ echo 'USED [-fa off]'
++ ok=1
++ break
++ '[' 1 = 1 ']'
++ /workspace/lb/llama-b12843/llama-bench -m falcon3-7b-instruct/m.gguf -p 512 -n 128 -ngl 99 -r 5 -o json
++ grep -q avg_ts falcon3-7b-instruct/fa_auto.json
++ grep -q '"backends": "CUDA"' falcon3-7b-instruct/fa_auto.json
++ grep -q '"gpu_info": "NVIDIA' falcon3-7b-instruct/fa_auto.json
++ echo 'USED [default]'
++ '[' -f falcon3-7b-instruct/fa_on.cmd ']'
++ grep -q USED falcon3-7b-instruct/fa_on.cmd
++ grep -q USED falcon3-7b-instruct/fa_off.cmd
+++ date -u +%FT%TZ
++ echo ok 2026-12-31T16:28:52Z
++ rm -f falcon3-7b-instruct/m.gguf
++ '[' 0 = 0 ']'
++ '[' '!' -f DONE.fail ']'
+++ date -u +%FT%TZ
++ echo ok 2026-12-31T16:28:53Z
++ sleep 900
