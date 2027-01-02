@@ -1,0 +1,83 @@
++ cd /workspace
++ export PATH=/usr/local/cuda/bin:/usr/local/nvidia/bin:/usr/local/cuda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
++ PATH=/usr/local/cuda/bin:/usr/local/nvidia/bin:/usr/local/cuda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
++ R=https://github.com/ggml-org/llama.cpp/releases/download/b12843
+++ date -u +%FT%TZ
+++ hostname
++ echo start 2026-12-31T16:27:25Z c0a8c0dbb3e9
+start 2026-12-31T16:27:25Z c0a8c0dbb3e9
++ mkdir -p lb
++ curl -sSL --retry 3 -o lb/lb.tgz https://github.com/ggml-org/llama.cpp/releases/download/b12843/llama-b12843-bin-ubuntu-cuda-12.8-x64.tar.gz
++ curl -sSL --retry 3 -o lb/cu.tgz https://github.com/ggml-org/llama.cpp/releases/download/b12843/cudart-llama-b12843-bin-ubuntu-cuda-12.8-x64.tar.gz
++ tar xzf lb/lb.tgz -C lb
++ tar xzf lb/cu.tgz -C lb
+++ find /workspace/lb -name llama-bench -type f
+++ head -1
++ LB=/workspace/lb/llama-b12843/llama-bench
++ find /workspace/lb -name '*.so*' -exec chmod +x '{}' +
++ chmod +x /workspace/lb/llama-b12843/llama-bench
++++ find /workspace/lb -name libcudart.so.12
++++ head -1
+++ dirname /workspace/lb/cudart-llama-b12843-bin-ubuntu-cuda-12.8-x64/libcudart.so.12
++ CU=/workspace/lb/cudart-llama-b12843-bin-ubuntu-cuda-12.8-x64
+++ dirname /workspace/lb/llama-b12843/llama-bench
++ export LD_LIBRARY_PATH=/workspace/lb/cudart-llama-b12843-bin-ubuntu-cuda-12.8-x64:/workspace/lb/llama-b12843:/usr/local/nvidia/lib:/usr/local/nvidia/lib64:/usr/local/cuda/lib64
++ LD_LIBRARY_PATH=/workspace/lb/cudart-llama-b12843-bin-ubuntu-cuda-12.8-x64:/workspace/lb/llama-b12843:/usr/local/nvidia/lib:/usr/local/nvidia/lib64:/usr/local/cuda/lib64
++ nvidia-smi
++ nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv
++ /workspace/lb/llama-b12843/llama-bench --version
++ uname -r
++ grep -q 'loaded CUDA backend' ver.txt
++ FAIL=0
++ IFS=';'
++ read -ra ENTRIES
++ for e in "${ENTRIES[@]}"
++ IFS='|'
++ read -r slug sha url
++ mkdir -p minicpm4-8b
++ curl -sSL --retry 3 -o minicpm4-8b/m.gguf https://huggingface.co/openbmb/MiniCPM4-8B-GGUF/resolve/5e4751f57b110a0318cee65ec82109bad89c12b8/MiniCPM4-8B-Q4_K_M.gguf
++ echo '80b99ec4ceac302e7d474c8659e96b9f6c3bbeb73c41b2ef841c7fcb6d8250f3  minicpm4-8b/m.gguf'
++ sha256sum -c -
++ cp minicpm4-8b/sha.ok minicpm4-8b/model.sha256
++ for fa in on off
++ '[' on = on ']'
++ set -- '-fa on' '-fa 1' -fa
++ ok=0
++ for a in "$@"
++ /workspace/lb/llama-b12843/llama-bench -m minicpm4-8b/m.gguf -p 512 -n 128 -ngl 99 -r 5 -fa on -o json
++ grep -q avg_ts minicpm4-8b/fa_on.json
++ grep -q '"backends": "CUDA"' minicpm4-8b/fa_on.json
++ grep -q '"gpu_info": "NVIDIA' minicpm4-8b/fa_on.json
++ echo 'USED [-fa on]'
++ ok=1
++ break
++ '[' 1 = 1 ']'
++ for fa in on off
++ '[' off = on ']'
++ set -- '-fa off' '-fa 0' ''
++ ok=0
++ for a in "$@"
++ /workspace/lb/llama-b12843/llama-bench -m minicpm4-8b/m.gguf -p 512 -n 128 -ngl 99 -r 5 -fa off -o json
++ grep -q avg_ts minicpm4-8b/fa_off.json
++ grep -q '"backends": "CUDA"' minicpm4-8b/fa_off.json
++ grep -q '"gpu_info": "NVIDIA' minicpm4-8b/fa_off.json
++ echo 'USED [-fa off]'
++ ok=1
++ break
++ '[' 1 = 1 ']'
++ /workspace/lb/llama-b12843/llama-bench -m minicpm4-8b/m.gguf -p 512 -n 128 -ngl 99 -r 5 -o json
++ grep -q avg_ts minicpm4-8b/fa_auto.json
++ grep -q '"backends": "CUDA"' minicpm4-8b/fa_auto.json
++ grep -q '"gpu_info": "NVIDIA' minicpm4-8b/fa_auto.json
++ echo 'USED [default]'
++ '[' -f minicpm4-8b/fa_on.cmd ']'
++ grep -q USED minicpm4-8b/fa_on.cmd
++ grep -q USED minicpm4-8b/fa_off.cmd
+++ date -u +%FT%TZ
++ echo ok 2026-12-31T16:28:50Z
++ rm -f minicpm4-8b/m.gguf
++ '[' 0 = 0 ']'
++ '[' '!' -f DONE.fail ']'
+++ date -u +%FT%TZ
++ echo ok 2026-12-31T16:28:51Z
++ sleep 900

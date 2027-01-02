@@ -1,0 +1,5 @@
+ggml_cuda_init: found 1 CUDA devices (Total VRAM: 24114 MiB):
+  Device 0: NVIDIA RTX A5000, compute capability 8.6, VMM: yes, VRAM: 24114 MiB
+load_backend: loaded CUDA backend from /workspace/lb/llama-b12843/libggml-cuda.so
+load_backend: loaded RPC backend from /workspace/lb/llama-b12843/libggml-rpc.so
+load_backend: loaded CPU backend from /workspace/lb/llama-b12843/libggml-cpu-icelake.so

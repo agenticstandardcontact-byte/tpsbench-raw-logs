@@ -1,0 +1,58 @@
++ cd /workspace
++ export PATH=/usr/local/cuda/bin:/usr/local/nvidia/bin:/usr/local/cuda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
++ PATH=/usr/local/cuda/bin:/usr/local/nvidia/bin:/usr/local/cuda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
++ R=https://github.com/ggml-org/llama.cpp/releases/download/b12843
++ M=https://huggingface.co/TheBloke/Llama-2-7B-GGUF/resolve/main/llama-2-7b.Q4_0.gguf
+++ date -u +%FT%TZ
+++ hostname
++ echo start 2026-12-31T18:21:48Z 5664dacbab2d
+start 2026-12-31T18:21:48Z 5664dacbab2d
++ mkdir -p lb
++ curl -sSL --retry 3 -o lb/lb.tgz https://github.com/ggml-org/llama.cpp/releases/download/b12843/llama-b12843-bin-ubuntu-cuda-12.8-x64.tar.gz
++ curl -sSL --retry 3 -o lb/cu.tgz https://github.com/ggml-org/llama.cpp/releases/download/b12843/cudart-llama-b12843-bin-ubuntu-cuda-12.8-x64.tar.gz
++ curl -sSL --retry 3 -o m.gguf https://huggingface.co/TheBloke/Llama-2-7B-GGUF/resolve/main/llama-2-7b.Q4_0.gguf
++ tar xzf lb/lb.tgz -C lb
++ tar xzf lb/cu.tgz -C lb
+++ find /workspace/lb -name llama-bench -type f
+++ head -1
++ LB=/workspace/lb/llama-b12843/llama-bench
++ find /workspace/lb -name '*.so*' -exec chmod +x '{}' +
++ chmod +x /workspace/lb/llama-b12843/llama-bench
++++ find /workspace/lb -name libcudart.so.12
++++ head -1
+++ dirname /workspace/lb/cudart-llama-b12843-bin-ubuntu-cuda-12.8-x64/libcudart.so.12
++ CU=/workspace/lb/cudart-llama-b12843-bin-ubuntu-cuda-12.8-x64
+++ dirname /workspace/lb/llama-b12843/llama-bench
++ export LD_LIBRARY_PATH=/workspace/lb/cudart-llama-b12843-bin-ubuntu-cuda-12.8-x64:/workspace/lb/llama-b12843:/usr/local/nvidia/lib:/usr/local/nvidia/lib64:/usr/local/cuda/lib64
++ LD_LIBRARY_PATH=/workspace/lb/cudart-llama-b12843-bin-ubuntu-cuda-12.8-x64:/workspace/lb/llama-b12843:/usr/local/nvidia/lib:/usr/local/nvidia/lib64:/usr/local/cuda/lib64
++ nvidia-smi
++ nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv
++ /workspace/lb/llama-b12843/llama-bench --version
++ grep -q 'loaded CUDA backend' ver.txt
++ sha256sum m.gguf
++ bench fa_on.json '-fa on' '-fa 1' -fa
++ out=fa_on.json
++ shift
++ for a in "$@"
++ /workspace/lb/llama-b12843/llama-bench -m m.gguf -p 512 -n 128 -ngl 99 -r 5 -fa on -o json
++ grep -q avg_ts fa_on.json
++ grep -q '"backends": "CUDA"' fa_on.json
++ grep -q '"gpu_info": "NVIDIA' fa_on.json
++ echo 'USED [-fa on]'
++ return 0
++ bench fa_off.json '-fa off' '-fa 0' ''
++ out=fa_off.json
++ shift
++ for a in "$@"
++ /workspace/lb/llama-b12843/llama-bench -m m.gguf -p 512 -n 128 -ngl 99 -r 5 -fa off -o json
++ grep -q avg_ts fa_off.json
++ grep -q '"backends": "CUDA"' fa_off.json
++ grep -q '"gpu_info": "NVIDIA' fa_off.json
++ echo 'USED [-fa off]'
++ return 0
++ grep -q FAILED fa_on.json.cmd
++ grep -q FAILED fa_off.json.cmd
++ '[' -f DONE.fail ']'
+++ date -u +%FT%TZ
++ echo ok 2026-12-31T18:22:46Z
++ sleep 2700
